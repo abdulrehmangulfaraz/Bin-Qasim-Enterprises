@@ -176,10 +176,10 @@ const Header = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 lg:hidden bg-canvas bg-drafting-grid flex flex-col justify-between pt-28 pb-10 px-6 overflow-y-auto"
+            className="fixed inset-0 z-40 lg:hidden bg-canvas bg-drafting-grid flex flex-col justify-between pt-24 pb-8 px-5 sm:px-8 overflow-y-auto"
           >
             <nav aria-label="Mobile Navigation" className="flex flex-col">
-              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent mb-5">
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent mb-4">
                 Directory
               </span>
 
@@ -190,17 +190,17 @@ const Header = () => {
                     key={item.id}
                     type="button"
                     onClick={() => handleNavClick(item.id)}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
-                      delay: 0.05 * idx,
-                      duration: 0.4,
+                      delay: 0.04 * idx,
+                      duration: 0.35,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="group flex items-baseline justify-between py-4 border-b border-[var(--border-subtle)] text-left"
+                    className="group flex items-baseline justify-between py-3.5 sm:py-4 border-b border-[var(--border-subtle)] text-left"
                   >
                     <span
-                      className={`font-serif text-4xl sm:text-5xl font-medium transition-colors ${
+                      className={`font-serif text-3xl sm:text-5xl font-medium transition-colors ${
                         isActive
                           ? 'italic text-accent'
                           : 'text-ink-primary group-hover:text-accent'
@@ -217,10 +217,10 @@ const Header = () => {
             </nav>
 
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.35 }}
-              className="mt-8 pt-6 flex flex-col gap-3"
+              transition={{ delay: 0.25, duration: 0.3 }}
+              className="mt-6 pt-4 flex flex-col gap-3"
             >
               <a
                 href="tel:+923214853051"

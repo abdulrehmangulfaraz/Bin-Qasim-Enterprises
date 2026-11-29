@@ -26,8 +26,8 @@ const ProjectCard = ({
     project.images.length > 0
       ? project.images
       : [
-          'https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=1000',
-        ];
+        'https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=1000',
+      ];
 
   const prevSlide = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -86,17 +86,17 @@ const ProjectCard = ({
               type="button"
               onClick={prevSlide}
               aria-label={`Previous image of ${project.title}`}
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all duration-200"
+              className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100 transition-all duration-200"
             >
-              <ChevronLeft size={17} />
+              <ChevronLeft size={16} />
             </button>
             <button
               type="button"
               onClick={nextSlide}
               aria-label={`Next image of ${project.title}`}
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all duration-200"
+              className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100 transition-all duration-200"
             >
-              <ChevronRight size={17} />
+              <ChevronRight size={16} />
             </button>
           </>
         )}
@@ -110,11 +110,10 @@ const ProjectCard = ({
                 type="button"
                 onClick={(e) => goToSlide(slideIndex, e)}
                 aria-label={`View image ${slideIndex + 1} of ${project.title}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  slideIndex === currentIndex
-                    ? 'w-5 bg-[#F6F3EE]'
-                    : 'w-1.5 bg-[#F6F3EE]/50 hover:bg-[#F6F3EE]/85'
-                }`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${slideIndex === currentIndex
+                  ? 'w-5 bg-[#F6F3EE]'
+                  : 'w-1.5 bg-[#F6F3EE]/50 hover:bg-[#F6F3EE]/85'
+                  }`}
               />
             ))}
           </div>

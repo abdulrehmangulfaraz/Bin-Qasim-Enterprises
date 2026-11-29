@@ -120,7 +120,7 @@ const Testimonials = () => {
             </svg>
           </div>
 
-          <div className="min-h-[180px] sm:min-h-[200px] flex items-center justify-center">
+          <div className="min-h-[230px] sm:min-h-[200px] flex items-center justify-center">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeItem.id}
@@ -129,15 +129,15 @@ const Testimonials = () => {
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               >
-                <blockquote className="font-serif italic text-2xl md:text-4xl leading-[1.28] text-ink-primary">
+                <blockquote className="font-serif italic text-xl sm:text-3xl md:text-4xl leading-[1.32] sm:leading-[1.28] text-ink-primary">
                   &ldquo;{activeItem.text}&rdquo;
                 </blockquote>
 
-                <div className="mt-7">
-                  <div className="font-serif text-2xl font-medium text-ink-primary">
+                <div className="mt-6 sm:mt-7">
+                  <div className="font-serif text-xl sm:text-2xl font-medium text-ink-primary">
                     {activeItem.name}
                   </div>
-                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent mt-1">
+                  <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-accent mt-1">
                     {activeItem.position} · {activeItem.company}
                   </div>
                 </div>
@@ -146,7 +146,7 @@ const Testimonials = () => {
           </div>
 
           {/* 6-Second Animated Progress Line */}
-          <div className="mt-8 max-w-md mx-auto h-px bg-[var(--border-subtle)] overflow-hidden">
+          <div className="mt-7 sm:mt-8 max-w-md mx-auto h-px bg-[var(--border-subtle)] overflow-hidden">
             <div
               className="h-[2px] bg-accent transition-[width] duration-75 ease-linear"
               style={{ width: `${progress}%` }}
@@ -157,7 +157,7 @@ const Testimonials = () => {
           <div
             role="tablist"
             aria-label="Select client testimonial"
-            className="mt-7 flex flex-wrap items-center justify-center gap-6 sm:gap-10"
+            className="mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 sm:gap-10"
           >
             {TESTIMONIALS.map((item, idx) => {
               const isSelected = idx === currentIndex;
@@ -171,7 +171,7 @@ const Testimonials = () => {
                   className="relative pb-2 text-left transition-colors"
                 >
                   <span
-                    className={`font-serif text-lg sm:text-xl transition-colors ${
+                    className={`font-serif text-base sm:text-xl transition-colors ${
                       isSelected
                         ? 'text-ink-primary font-semibold'
                         : 'text-ink-secondary hover:text-ink-primary'

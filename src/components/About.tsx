@@ -86,10 +86,10 @@ const About = () => {
 
           {/* Right: Arched Architectural Structure Photography Frame */}
           <div className="lg:col-span-6 lg:pl-8">
-            <div ref={imageFrameRef} className="relative max-w-lg mx-auto">
+            <div ref={imageFrameRef} className="relative max-w-xs sm:max-w-md lg:max-w-lg mx-auto">
               <div
                 data-cursor="CRAFT"
-                className="relative aspect-[4/5] w-full rounded-t-[13rem] sm:rounded-t-[17rem] overflow-hidden"
+                className="relative aspect-[4/5] w-full rounded-t-full overflow-hidden"
               >
                 <motion.img
                   style={{ y: imageY, scale: 1.14 }}
@@ -111,7 +111,7 @@ const About = () => {
                     <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent block">
                       EST. 2010 // KARACHI
                     </span>
-                    <span className="font-serif text-3xl sm:text-4xl italic text-ink-primary">
+                    <span className="font-serif text-2xl sm:text-4xl italic text-ink-primary">
                       {yearsOfCraft}+ Years of Craft
                     </span>
                   </div>
@@ -125,9 +125,9 @@ const About = () => {
         </div>
 
         {/* Open Two-Column Mission & Vision Tabs (Zero Boxes) */}
-        <div className="mt-16 sm:mt-24 pt-12 border-t border-[var(--border-subtle)]">
+        <div className="mt-14 sm:mt-24 pt-10 sm:pt-12 border-t border-[var(--border-subtle)]">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-4 flex flex-row lg:flex-col gap-6 sm:gap-8">
+            <div className="lg:col-span-4 flex flex-row flex-wrap lg:flex-col gap-6 sm:gap-8">
               {(['mission', 'vision'] as const).map((tab) => {
                 const isSelected = activeTab === tab;
                 return (
@@ -137,11 +137,11 @@ const About = () => {
                     onClick={() => setActiveTab(tab)}
                     className="relative text-left pb-3 group"
                   >
-                    <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1">
+                    <span className="block font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1">
                       {tab === 'mission' ? 'Directive 01' : 'Directive 02'}
                     </span>
                     <span
-                      className={`font-serif text-3xl sm:text-4xl transition-colors duration-200 ${
+                      className={`font-serif text-2xl sm:text-4xl whitespace-nowrap transition-colors duration-200 ${
                         isSelected
                           ? 'italic text-accent'
                           : 'text-ink-primary group-hover:text-accent'
@@ -205,7 +205,7 @@ const About = () => {
             <div key={dupIdx} className="flex items-center shrink-0">
               {MARQUEE_ITEMS.map((item) => (
                 <div key={`${dupIdx}-${item}`} className="flex items-center">
-                  <span className="font-serif italic text-2xl sm:text-3xl text-ink-primary px-6 sm:px-10 whitespace-nowrap">
+                  <span className="font-serif italic text-xl sm:text-3xl text-ink-primary px-5 sm:px-10 whitespace-nowrap">
                     {item}
                   </span>
                   <span className="text-accent text-lg" aria-hidden="true">

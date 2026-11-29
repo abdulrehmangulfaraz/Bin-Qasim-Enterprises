@@ -9,7 +9,7 @@ const BrandLogo = ({ compact = false, contrast = false, className = '' }: BrandL
   const accentColor = contrast ? 'text-[#DF7A3B]' : 'text-accent';
 
   return (
-    <div className={`inline-flex items-center gap-3.5 select-none ${className}`}>
+    <div className={`inline-flex items-center gap-2.5 sm:gap-3.5 select-none ${className}`}>
       <svg
         width="38"
         height="38"
@@ -17,7 +17,7 @@ const BrandLogo = ({ compact = false, contrast = false, className = '' }: BrandL
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="shrink-0"
+        className="w-8 h-8 sm:w-[38px] sm:h-[38px] shrink-0"
       >
         {/* Minimalist structural arch & pitched roof truss */}
         <path
@@ -44,10 +44,14 @@ const BrandLogo = ({ compact = false, contrast = false, className = '' }: BrandL
 
       {!compact && (
         <div className="flex flex-col leading-none">
-          <span className={`font-serif text-[1.45rem] font-semibold tracking-[-0.02em] ${titleColor}`}>
+          <span
+            className={`font-serif text-xl sm:text-[1.45rem] font-semibold tracking-[-0.02em] ${titleColor}`}
+          >
             Bin Qasim
           </span>
-          <span className={`font-mono text-[9px] uppercase tracking-[0.26em] mt-1 ${accentColor}`}>
+          <span
+            className={`font-mono text-[8px] sm:text-[9px] uppercase tracking-[0.18em] sm:tracking-[0.26em] mt-0.5 sm:mt-1 ${accentColor}`}
+          >
             Enterprises
           </span>
         </div>

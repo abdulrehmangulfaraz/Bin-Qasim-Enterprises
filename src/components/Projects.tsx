@@ -295,7 +295,7 @@ const Projects = () => {
                   key={category}
                   type="button"
                   onClick={() => setActiveCategory(category)}
-                  className={`relative px-4 py-2 rounded-full font-mono text-[11px] uppercase tracking-[0.12em] transition-colors duration-200 border ${
+                  className={`relative px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] transition-colors duration-200 border ${
                     isSelected
                       ? 'text-[#F6F3EE] border-accent'
                       : 'text-ink-secondary border-[var(--border-subtle)] hover:text-ink-primary hover:border-accent/50'
@@ -382,15 +382,15 @@ const Projects = () => {
           )}
 
           {/* Mobile & Tablet Horizontal Snap Carousel (< lg) */}
-          <div className="lg:hidden pb-12">
+          <div className="lg:hidden pb-10">
             <div
               ref={mobileCarouselRef}
-              className="flex gap-6 overflow-x-auto snap-x snap-mandatory px-4 sm:px-8 pb-6"
+              className="flex gap-5 overflow-x-auto snap-x snap-mandatory px-4 sm:px-8 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {filteredProjects.map((project, index) => (
                 <div
                   key={project.id}
-                  className="snap-start shrink-0 w-[86vw] sm:w-[68vw]"
+                  className="snap-start shrink-0 w-[84vw] sm:w-[66vw]"
                 >
                   <ProjectCard
                     project={project}

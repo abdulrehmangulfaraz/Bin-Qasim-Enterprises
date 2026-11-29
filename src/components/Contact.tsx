@@ -270,7 +270,7 @@ const Contact = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="group inline-flex items-center justify-center gap-3 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium px-8 py-4 rounded-full transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium px-8 py-4 rounded-full transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <span>{isSubmitting ? 'Dispatching...' : 'Send Project Brief'}</span>
                   <ArrowRight
@@ -302,11 +302,11 @@ const Contact = () => {
         </div>
 
         {/* Full-Bleed Curved-Corner Interactive Map */}
-        <div className="mt-20 rounded-[2rem] overflow-hidden border border-[var(--border-subtle)]">
+        <div className="mt-14 sm:mt-20 rounded-2xl sm:rounded-[2rem] overflow-hidden border border-[var(--border-subtle)]">
           <iframe
             title="Bin Qasim Enterprises Location Map"
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3620.695952668564!2d67.1491718741498!3d24.84000304543788!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3eb33a79d1c3852d%3A0x62661a3a58e8e34a!2sAllah%20Wala%20Town%2C%20Korangi%2C%20Karachi%2C%20Karachi%20City%2C%20Sindh%2C%20Pakistan!5e0!3m2!1sen!2s!4v1724410123456!5m2!1sen!2s"
-            className="w-full h-80 sm:h-[420px] border-0 transition-[filter] duration-500"
+            className="w-full h-64 sm:h-[420px] border-0 transition-[filter] duration-500"
             style={{
               filter:
                 theme === 'dark'

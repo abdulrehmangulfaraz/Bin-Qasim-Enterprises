@@ -92,7 +92,7 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
               </button>
             </div>
 
-            <div className="px-6 sm:px-10 py-8 sm:py-10">
+            <div className="px-4 sm:px-10 py-6 sm:py-10">
               {/* Large Multi-Image Gallery */}
               {(() => {
                 const images =
@@ -105,7 +105,7 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
 
                 return (
                   <div>
-                    <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden bg-tonal">
+                    <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full rounded-xl sm:rounded-2xl overflow-hidden bg-tonal">
                       <img
                         src={images[safeIndex]}
                         alt={`${project.title} — gallery view ${safeIndex + 1}`}
@@ -122,9 +122,9 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                               )
                             }
                             aria-label="Previous gallery image"
-                            className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center transition-colors"
+                            className="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center transition-colors"
                           >
-                            <ChevronLeft size={19} />
+                            <ChevronLeft size={18} />
                           </button>
                           <button
                             type="button"
@@ -134,27 +134,27 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                               )
                             }
                             aria-label="Next gallery image"
-                            className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center transition-colors"
+                            className="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center transition-colors"
                           >
-                            <ChevronRight size={19} />
+                            <ChevronRight size={18} />
                           </button>
                         </>
                       )}
 
-                      <span className="absolute bottom-4 right-4 px-3 py-1 rounded-full bg-canvas/85 backdrop-blur-sm font-mono text-[11px] text-ink-primary">
+                      <span className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 px-2.5 py-1 sm:px-3 rounded-full bg-canvas/85 backdrop-blur-sm font-mono text-[10px] sm:text-[11px] text-ink-primary">
                         {safeIndex + 1} / {images.length}
                       </span>
                     </div>
 
                     {images.length > 1 && (
-                      <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
+                      <div className="mt-3 sm:mt-4 flex gap-2.5 sm:gap-3 overflow-x-auto pb-1">
                         {images.map((imgUrl, idx) => (
                           <button
                             key={`${imgUrl}-${idx}`}
                             type="button"
                             onClick={() => setImageIndex(idx)}
                             aria-label={`Select thumbnail ${idx + 1}`}
-                            className={`relative w-24 h-16 rounded-xl overflow-hidden shrink-0 transition-all ${
+                            className={`relative w-16 h-12 sm:w-24 sm:h-16 rounded-lg sm:rounded-xl overflow-hidden shrink-0 transition-all ${
                               idx === safeIndex
                                 ? 'ring-2 ring-accent opacity-100'
                                 : 'opacity-55 hover:opacity-100'
