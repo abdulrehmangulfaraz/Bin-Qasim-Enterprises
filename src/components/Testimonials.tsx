@@ -88,17 +88,16 @@ const Testimonials = () => {
   return (
     <section id="testimonials" className="bg-canvas relative pt-10 lg:pt-16">
       {/* ================================================================
-          MOBILE & TABLET TESTIMONIALS (< 1024px) — Compact Tonal Quote Card
+          MOBILE & TABLET TESTIMONIALS (< 1024px)
           ================================================================ */}
       <div className="lg:hidden py-10 px-5">
         <SectionTitle
           indexLabel="04 — Client Voices"
           title="Enduring"
-          italicAccent="Relationships"
+          accentText="Relationships"
         />
 
         <div className="mt-7 rounded-2xl bg-tonal/70 border border-[var(--border-subtle)] overflow-hidden">
-          {/* 6-second Animated Progress Bar Along Top Edge */}
           <div className="h-[3px] w-full bg-[var(--border-subtle)]">
             <div
               className="h-full bg-accent transition-[width] duration-75 ease-linear"
@@ -115,15 +114,15 @@ const Testimonials = () => {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.28 }}
               >
-                <blockquote className="font-sans text-lg leading-relaxed font-medium text-ink-primary">
+                <blockquote className="font-sans text-[1.05rem] leading-[1.6] font-normal text-ink-primary">
                   &ldquo;{activeItem.text}&rdquo;
                 </blockquote>
 
-                <div className="mt-6 pt-4 border-t border-[var(--border-subtle)]">
-                  <div className="font-sans text-base font-bold text-ink-primary">
+                <div className="mt-5 pt-4 border-t border-[var(--border-subtle)]">
+                  <div className="font-display text-[1.0625rem] font-semibold tracking-[-0.015em] text-ink-primary">
                     {activeItem.name}
                   </div>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent mt-0.5">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent mt-0.5">
                     {activeItem.position} · {activeItem.company}
                   </div>
                 </div>
@@ -132,7 +131,6 @@ const Testimonials = () => {
           </div>
         </div>
 
-        {/* Horizontally Scrollable Client Selector Pills */}
         <div
           role="tablist"
           aria-label="Select client testimonial"
@@ -147,7 +145,7 @@ const Testimonials = () => {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => handleSelect(idx)}
-                className={`shrink-0 min-h-[44px] px-4 py-2 rounded-full font-sans text-xs font-semibold border transition-colors ${
+                className={`shrink-0 min-h-[44px] px-4 py-2 rounded-full font-sans text-[13px] font-medium tracking-[0.01em] border transition-all duration-200 active:scale-[0.98] ${
                   isSelected
                     ? 'bg-accent border-accent text-[#F6F3EE]'
                     : 'bg-tonal/40 border-[var(--border-subtle)] text-ink-secondary'
@@ -161,13 +159,13 @@ const Testimonials = () => {
       </div>
 
       {/* ================================================================
-          DESKTOP TESTIMONIALS (>= 1024px) — Strictly Preserved Original Design
+          DESKTOP TESTIMONIALS (>= 1024px)
           ================================================================ */}
       <div className="hidden lg:block container mx-auto px-8 pb-24">
         <SectionTitle
           indexLabel="04 — Client Voices"
           title="Enduring"
-          italicAccent="Relationships"
+          accentText="Relationships"
           align="center"
         />
 
@@ -178,10 +176,10 @@ const Testimonials = () => {
           onFocusCapture={() => setIsPaused(true)}
           onBlurCapture={() => setIsPaused(false)}
         >
-          <div className="flex justify-center mb-4" aria-hidden="true">
+          <div className="flex justify-center mb-5" aria-hidden="true">
             <svg
-              width="52"
-              height="38"
+              width="48"
+              height="35"
               viewBox="0 0 52 38"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -194,7 +192,7 @@ const Testimonials = () => {
             </svg>
           </div>
 
-          <div className="min-h-[200px] flex items-center justify-center">
+          <div className="min-h-[180px] flex items-center justify-center">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeItem.id}
@@ -203,15 +201,15 @@ const Testimonials = () => {
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               >
-                <blockquote className="font-serif italic text-4xl leading-[1.28] text-ink-primary">
+                <blockquote className="font-display font-medium text-[1.65rem] xl:text-[1.85rem] leading-[1.45] tracking-[-0.015em] text-ink-primary max-w-[54ch] mx-auto">
                   &ldquo;{activeItem.text}&rdquo;
                 </blockquote>
 
                 <div className="mt-7">
-                  <div className="font-serif text-2xl font-medium text-ink-primary">
+                  <div className="font-display text-[1.2rem] font-semibold tracking-[-0.02em] text-ink-primary">
                     {activeItem.name}
                   </div>
-                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent mt-1">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent mt-1">
                     {activeItem.position} · {activeItem.company}
                   </div>
                 </div>
@@ -243,10 +241,10 @@ const Testimonials = () => {
                   className="relative pb-2 text-left transition-colors"
                 >
                   <span
-                    className={`font-serif text-xl transition-colors ${
+                    className={`font-display text-[15px] tracking-[-0.01em] transition-colors ${
                       isSelected
                         ? 'text-ink-primary font-semibold'
-                        : 'text-ink-secondary hover:text-ink-primary'
+                        : 'text-ink-secondary font-medium hover:text-ink-primary'
                     }`}
                   >
                     {item.name}

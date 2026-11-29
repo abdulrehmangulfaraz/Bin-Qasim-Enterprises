@@ -19,8 +19,8 @@ export default {
         heritage: 'rgb(var(--heritage-rgb) / <alpha-value>)',
       },
       fontFamily: {
-        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        display: ['"Manrope"', 'sans-serif'],
+        sans: ['"DM Sans"', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
     },

@@ -9,15 +9,15 @@ const BrandLogo = ({ compact = false, contrast = false, className = '' }: BrandL
   const accentColor = contrast ? 'text-[#DF7A3B]' : 'text-accent';
 
   return (
-    <div className={`inline-flex items-center gap-2.5 lg:gap-3.5 select-none ${className}`}>
+    <div className={`inline-flex items-center gap-2.5 lg:gap-3 select-none ${className}`}>
       <svg
-        width="38"
-        height="38"
+        width="36"
+        height="36"
         viewBox="0 0 44 44"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="w-8 h-8 lg:w-[38px] lg:h-[38px] shrink-0"
+        className="w-8 h-8 lg:w-9 lg:h-9 shrink-0"
       >
         {/* Minimalist structural arch & pitched roof truss */}
         <path
@@ -28,7 +28,7 @@ const BrandLogo = ({ compact = false, contrast = false, className = '' }: BrandL
         <path
           d="M14.5 31C14.5 25.8 17 23 20 23C23 23 25.5 25.8 25.5 31"
           stroke={contrast ? '#F3EFE8' : 'var(--text-primary)'}
-          strokeWidth="1.6"
+          strokeWidth="1.5"
           strokeLinecap="round"
         />
         {/* Ground datum rule */}
@@ -37,7 +37,7 @@ const BrandLogo = ({ compact = false, contrast = false, className = '' }: BrandL
           y1="34.5"
           x2="39"
           y2="34.5"
-          stroke={contrast ? 'rgba(243,239,232,0.38)' : 'var(--border-subtle)'}
+          stroke={contrast ? 'rgba(243,239,232,0.35)' : 'var(--border-subtle)'}
           strokeWidth="1.2"
         />
       </svg>
@@ -45,12 +45,12 @@ const BrandLogo = ({ compact = false, contrast = false, className = '' }: BrandL
       {!compact && (
         <div className="flex flex-col leading-none">
           <span
-            className={`font-sans lg:font-serif text-lg lg:text-[1.45rem] font-bold lg:font-semibold tracking-[-0.03em] lg:tracking-[-0.02em] ${titleColor}`}
+            className={`font-display text-[17px] lg:text-[19px] font-bold tracking-[-0.03em] ${titleColor}`}
           >
             Bin Qasim
           </span>
           <span
-            className={`font-mono text-[8px] lg:text-[9px] uppercase tracking-[0.18em] lg:tracking-[0.26em] mt-0.5 lg:mt-1 ${accentColor}`}
+            className={`font-mono text-[8px] lg:text-[9px] uppercase tracking-[0.2em] lg:tracking-[0.24em] mt-0.5 ${accentColor}`}
           >
             Enterprises
           </span>

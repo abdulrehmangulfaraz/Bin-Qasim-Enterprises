@@ -19,7 +19,7 @@
   --accent-hover-rgb: 158 77 30;
   --heritage: #1e3a3a;
   --heritage-rgb: 30 58 58;
-  --border-subtle: rgba(21, 24, 28, 0.14);
+  --border-subtle: rgba(21, 24, 28, 0.1);
   --drafting-line: rgba(21, 24, 28, 0.035);
   color-scheme: light;
 }
@@ -41,7 +41,7 @@
   --accent-hover-rgb: 242 147 86;
   --heritage: #7fb3b3;
   --heritage-rgb: 127 179 179;
-  --border-subtle: rgba(243, 239, 232, 0.11);
+  --border-subtle: rgba(243, 239, 232, 0.1);
   --drafting-line: rgba(243, 239, 232, 0.035);
   color-scheme: dark;
 }
@@ -49,6 +49,9 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     background-color: var(--bg-primary);
     color: var(--text-primary);
     overflow-x: clip;
@@ -74,7 +77,7 @@
   h5,
   h6 {
     color: var(--text-primary);
-    @apply font-sans lg:font-serif;
+    @apply font-display;
   }
 
   ::selection {

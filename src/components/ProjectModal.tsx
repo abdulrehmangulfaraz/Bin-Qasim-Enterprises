@@ -78,7 +78,7 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
 
             {/* Sticky Editorial Header */}
             <div className="sticky top-0 z-20 flex items-center justify-between gap-4 px-5 md:px-10 py-3.5 md:py-5 bg-canvas/95 backdrop-blur-md border-b border-[var(--border-subtle)]">
-              <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em]">
+              <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.16em]">
                 <span className="text-accent">
                   Case Study // {String(project.id).padStart(2, '0')}
                 </span>
@@ -91,14 +91,13 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                 type="button"
                 onClick={onClose}
                 aria-label="Close case study"
-                className="min-w-[44px] min-h-[44px] md:w-10 md:h-10 rounded-full border border-[var(--border-subtle)] text-ink-primary hover:border-accent hover:text-accent flex items-center justify-center transition-colors"
+                className="min-w-[44px] min-h-[44px] md:w-10 md:h-10 rounded-full border border-[var(--border-subtle)] text-ink-primary hover:border-accent hover:text-accent flex items-center justify-center transition-all duration-200 active:scale-[0.98]"
               >
-                <X size={18} />
+                <X size={17} strokeWidth={1.5} />
               </button>
             </div>
 
             <div className="px-5 md:px-10 py-5 md:py-10 flex-1">
-              {/* Large Multi-Image Gallery */}
               {(() => {
                 const images =
                   project.images.length > 0
@@ -127,9 +126,9 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                               )
                             }
                             aria-label="Previous gallery image"
-                            className="absolute left-2.5 md:left-4 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] md:w-10 md:h-10 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center transition-colors"
+                            className="absolute left-2.5 md:left-4 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] md:w-10 md:h-10 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center transition-all duration-200 active:scale-[0.98]"
                           >
-                            <ChevronLeft size={19} />
+                            <ChevronLeft size={18} strokeWidth={1.5} />
                           </button>
                           <button
                             type="button"
@@ -139,14 +138,14 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                               )
                             }
                             aria-label="Next gallery image"
-                            className="absolute right-2.5 md:right-4 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] md:w-10 md:h-10 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center transition-colors"
+                            className="absolute right-2.5 md:right-4 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] md:w-10 md:h-10 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center transition-all duration-200 active:scale-[0.98]"
                           >
-                            <ChevronRight size={19} />
+                            <ChevronRight size={18} strokeWidth={1.5} />
                           </button>
                         </>
                       )}
 
-                      <span className="absolute bottom-3 right-3 md:bottom-4 md:right-4 px-2.5 py-1 md:px-3 rounded-full bg-canvas/85 backdrop-blur-sm font-mono text-[10px] md:text-[11px] text-ink-primary">
+                      <span className="absolute bottom-3 right-3 md:bottom-4 md:right-4 px-2.5 py-1 md:px-3 rounded-full bg-canvas/85 backdrop-blur-sm font-mono text-[10px] tracking-[0.16em] text-ink-primary">
                         {safeIndex + 1} / {images.length}
                       </span>
                     </div>
@@ -178,29 +177,29 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                 );
               })()}
 
-              {/* Mobile Metadata Chips (< md) */}
+              {/* Mobile Metadata Chips */}
               <div className="mt-6 grid grid-cols-3 gap-2 md:hidden">
                 <div className="rounded-xl bg-tonal/70 border border-[var(--border-subtle)] p-3">
-                  <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-ink-secondary">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary">
                     Value
                   </span>
-                  <span className="font-sans text-sm font-bold text-accent">
+                  <span className="font-display text-[14px] font-bold text-accent">
                     {project.value}
                   </span>
                 </div>
                 <div className="rounded-xl bg-tonal/70 border border-[var(--border-subtle)] p-3">
-                  <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-ink-secondary">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary">
                     Duration
                   </span>
-                  <span className="font-sans text-sm font-bold text-ink-primary">
+                  <span className="font-display text-[14px] font-bold text-ink-primary">
                     {project.duration}
                   </span>
                 </div>
                 <div className="rounded-xl bg-tonal/70 border border-[var(--border-subtle)] p-3">
-                  <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-ink-secondary">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary">
                     Location
                   </span>
-                  <span className="font-sans text-xs font-bold text-ink-primary line-clamp-1">
+                  <span className="font-display text-[12px] font-bold text-ink-primary line-clamp-1">
                     {project.location}
                   </span>
                 </div>
@@ -211,11 +210,11 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                 <div className="lg:col-span-7">
                   <h2
                     id="case-study-title"
-                    className="font-sans lg:font-serif text-2xl sm:text-3xl lg:text-5xl font-bold lg:font-medium text-ink-primary leading-[1.1] lg:leading-[1.05] mb-3 lg:mb-5"
+                    className="font-display text-[1.45rem] lg:text-[2.25rem] leading-[1.18] lg:leading-[1.12] tracking-[-0.025em] lg:tracking-[-0.03em] font-semibold text-ink-primary mb-3 lg:mb-4"
                   >
                     {project.title}
                   </h2>
-                  <p className="font-sans text-[15px] lg:text-lg text-ink-secondary leading-[1.65] lg:leading-relaxed">
+                  <p className="font-sans text-[14px] lg:text-[15px] xl:text-[16px] text-ink-secondary leading-[1.65] lg:leading-[1.7] max-w-[58ch]">
                     {project.description}
                   </p>
                 </div>
@@ -223,37 +222,37 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                 <div className="hidden md:block lg:col-span-5 border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] pt-6 lg:pt-0 lg:pl-8">
                   <div className="divide-y divide-[var(--border-subtle)]">
                     <div className="py-3 flex items-baseline justify-between gap-4">
-                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary">
                         Discipline
                       </span>
-                      <span className="font-serif text-xl text-ink-primary">
+                      <span className="font-display text-[1.0625rem] font-semibold tracking-[-0.015em] text-ink-primary">
                         {project.category}
                       </span>
                     </div>
 
                     <div className="py-3 flex items-baseline justify-between gap-4">
-                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary">
                         Location
                       </span>
-                      <span className="font-serif text-xl text-ink-primary text-right">
+                      <span className="font-display text-[1.0625rem] font-semibold tracking-[-0.015em] text-ink-primary text-right">
                         {project.location}
                       </span>
                     </div>
 
                     <div className="py-3 flex items-baseline justify-between gap-4">
-                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary">
                         Project Value
                       </span>
-                      <span className="font-serif italic text-2xl text-accent">
+                      <span className="font-display text-[1.25rem] font-bold tracking-[-0.02em] text-accent">
                         {project.value}
                       </span>
                     </div>
 
                     <div className="py-3 flex items-baseline justify-between gap-4">
-                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary">
                         Duration
                       </span>
-                      <span className="font-serif text-xl text-ink-primary">
+                      <span className="font-display text-[1.0625rem] font-semibold tracking-[-0.015em] text-ink-primary">
                         {project.duration}
                       </span>
                     </div>
@@ -263,16 +262,16 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
 
               {/* Desktop Commission CTA */}
               <div className="hidden md:flex mt-10 pt-8 border-t border-[var(--border-subtle)] flex-row items-center justify-between gap-4">
-                <span className="font-mono text-xs uppercase tracking-[0.12em] text-ink-secondary">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary">
                   Interested in a comparable scope?
                 </span>
                 <button
                   type="button"
                   onClick={handleCommission}
-                  className="inline-flex items-center justify-center gap-2.5 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium px-7 py-3.5 rounded-full transition-colors"
+                  className="inline-flex items-center justify-center gap-2.5 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-sans text-[13px] font-medium tracking-[0.01em] px-7 py-3.5 rounded-full transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
                 >
                   <span>Commission a Similar Project</span>
-                  <ArrowRight size={16} />
+                  <ArrowRight size={15} strokeWidth={1.5} />
                 </button>
               </div>
             </div>
@@ -282,10 +281,10 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
               <button
                 type="button"
                 onClick={handleCommission}
-                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-sans text-sm font-semibold px-6 py-3.5 rounded-full transition-colors"
+                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-sans text-[13px] font-medium tracking-[0.01em] px-6 py-3.5 rounded-full transition-all duration-200 active:scale-[0.98]"
               >
                 <span>Commission a Similar Project</span>
-                <ArrowRight size={16} />
+                <ArrowRight size={15} strokeWidth={1.5} />
               </button>
             </div>
           </motion.div>

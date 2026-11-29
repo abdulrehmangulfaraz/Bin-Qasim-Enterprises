@@ -26,8 +26,8 @@ const ProjectCard = ({
     project.images.length > 0
       ? project.images
       : [
-        'https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=1000',
-      ];
+          'https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=1000',
+        ];
 
   const prevSlide = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -49,7 +49,6 @@ const ProjectCard = ({
       data-cursor="VIEW"
       className={`group relative flex flex-col select-none ${className}`}
     >
-      {/* Full-frame accessible trigger (sibling to z-20 carousel controls) */}
       <button
         type="button"
         onClick={() => onSelect(project)}
@@ -57,7 +56,6 @@ const ProjectCard = ({
         className="absolute inset-0 z-10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-2xl"
       />
 
-      {/* Wide Unboxed Architectural Image Frame */}
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-canvas">
         <motion.img
           style={scrollProgress ? { x: imgX, scale: 1.13 } : undefined}
@@ -72,36 +70,33 @@ const ProjectCard = ({
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-500"
         />
 
-        {/* Subtle Category Tag */}
         <div className="pointer-events-none absolute top-4 left-4 z-10">
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-canvas/90 backdrop-blur-sm font-mono text-[10px] uppercase tracking-[0.14em] text-ink-primary">
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-canvas/90 backdrop-blur-sm font-mono text-[10px] uppercase tracking-[0.16em] text-ink-primary">
             {project.category}
           </span>
         </div>
 
-        {/* Carousel Prev/Next Controls */}
         {images.length > 1 && (
           <>
             <button
               type="button"
               onClick={prevSlide}
               aria-label={`Previous image of ${project.title}`}
-              className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100 transition-all duration-200"
+              className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100 transition-all duration-200 active:scale-[0.98]"
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft size={16} strokeWidth={1.5} />
             </button>
             <button
               type="button"
               onClick={nextSlide}
               aria-label={`Next image of ${project.title}`}
-              className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100 transition-all duration-200"
+              className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100 transition-all duration-200 active:scale-[0.98]"
             >
-              <ChevronRight size={16} />
+              <ChevronRight size={16} strokeWidth={1.5} />
             </button>
           </>
         )}
 
-        {/* Carousel Dots */}
         {images.length > 1 && (
           <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/45 backdrop-blur-sm">
             {images.map((_, slideIndex) => (
@@ -110,19 +105,19 @@ const ProjectCard = ({
                 type="button"
                 onClick={(e) => goToSlide(slideIndex, e)}
                 aria-label={`View image ${slideIndex + 1} of ${project.title}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${slideIndex === currentIndex
-                  ? 'w-5 bg-[#F6F3EE]'
-                  : 'w-1.5 bg-[#F6F3EE]/50 hover:bg-[#F6F3EE]/85'
-                  }`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  slideIndex === currentIndex
+                    ? 'w-5 bg-[#F6F3EE]'
+                    : 'w-1.5 bg-[#F6F3EE]/50 hover:bg-[#F6F3EE]/85'
+                }`}
               />
             ))}
           </div>
         )}
       </div>
 
-      {/* Unboxed Editorial Caption Underneath */}
       <div className="pointer-events-none pt-5">
-        <div className="flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-2">
+        <div className="flex items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary mb-2">
           <span>
             {String(index + 1).padStart(2, '0')} · {project.location}
           </span>
@@ -130,16 +125,17 @@ const ProjectCard = ({
         </div>
 
         <div className="flex items-baseline justify-between gap-4 border-b border-[var(--border-subtle)] pb-3">
-          <h3 className="font-serif text-2xl sm:text-3xl font-medium text-ink-primary group-hover:text-accent transition-colors line-clamp-1">
+          <h3 className="font-display text-[1.0625rem] lg:text-[1.35rem] leading-[1.3] tracking-[-0.015em] lg:tracking-[-0.02em] font-semibold text-ink-primary group-hover:text-accent transition-colors line-clamp-1">
             {project.title}
           </h3>
           <ArrowUpRight
-            size={18}
+            size={17}
+            strokeWidth={1.5}
             className="text-accent shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
           />
         </div>
 
-        <p className="text-sm text-ink-secondary leading-relaxed line-clamp-2 mt-3">
+        <p className="font-sans text-[14px] lg:text-[15px] text-ink-secondary leading-[1.65] lg:leading-[1.7] max-w-[58ch] line-clamp-2 mt-3">
           {project.description}
         </p>
       </div>

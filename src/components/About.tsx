@@ -49,16 +49,15 @@ const About = () => {
   return (
     <section id="about" className="bg-tonal relative pt-10 lg:pt-20">
       {/* ================================================================
-          MOBILE & TABLET ABOUT (< 1024px) — Clean Vertical Storytelling
+          MOBILE & TABLET ABOUT (< 1024px)
           ================================================================ */}
-      <div className="lg:hidden px-5 pt-4 pb-12">
+      <div className="lg:hidden px-5 py-12 pt-4">
         <SectionTitle
           indexLabel="01 — Heritage & Philosophy"
           title="Shaping Space with"
-          italicAccent="Quiet Permanence"
+          accentText="Quiet Permanence"
         />
 
-        {/* Wide Architectural Image with Frosted EST. 2010 Pill */}
         <div className="relative mt-6 aspect-[16/10] w-full rounded-2xl overflow-hidden bg-canvas">
           <img
             src="https://images.pexels.com/photos/443383/pexels-photo-443383.jpeg?auto=compress&cs=tinysrgb&w=1000&h=625&fit=crop"
@@ -71,29 +70,29 @@ const About = () => {
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"
           />
           <div className="absolute bottom-3 left-3 px-3.5 py-1.5 rounded-full bg-canvas/85 backdrop-blur-md border border-[var(--border-subtle)]">
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-primary">
+            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-primary">
               EST. 2010 · {yearsOfCraft}+ YEARS
             </span>
           </div>
         </div>
 
-        {/* Concise Company Narrative */}
-        <p className="mt-5 font-sans text-[15px] leading-[1.65] text-ink-secondary">
+        <p className="mt-5 font-sans text-[14px] leading-[1.65] text-ink-secondary">
           Founded in 2010 in Karachi, Bin Qasim Enterprises approaches every build as a
           lasting civic landmark—uniting structural discipline, laboratory-tested materials,
           and transparent BOQ delivery across Pakistan.
         </p>
 
-        {/* Compact Principle Summary */}
         <div className="mt-6 border-t border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
           {PRINCIPLES.map((item) => (
             <div key={item.code} className="py-3.5 flex items-baseline gap-3.5">
-              <span className="font-mono text-[11px] text-accent shrink-0">{item.code}</span>
+              <span className="font-mono text-[10px] tracking-[0.16em] text-accent shrink-0">
+                {item.code}
+              </span>
               <div>
-                <h3 className="font-sans text-base font-semibold text-ink-primary">
+                <h3 className="font-display text-[1.0625rem] leading-[1.3] tracking-[-0.015em] font-semibold text-ink-primary">
                   {item.title}
                 </h3>
-                <p className="text-[14px] text-ink-secondary mt-0.5 leading-relaxed">
+                <p className="font-sans text-[14px] text-ink-secondary mt-0.5 leading-[1.65]">
                   {item.detail}
                 </p>
               </div>
@@ -101,7 +100,6 @@ const About = () => {
           ))}
         </div>
 
-        {/* iOS-Style Segmented Control for Mission / Vision */}
         <div className="mt-8 pt-6 border-t border-[var(--border-subtle)]">
           <div className="inline-flex w-full rounded-full p-1 bg-canvas/70 border border-[var(--border-subtle)] mb-5">
             {(['mission', 'vision'] as const).map((tab) => {
@@ -111,7 +109,7 @@ const About = () => {
                   key={tab}
                   type="button"
                   onClick={() => setActiveTab(tab)}
-                  className={`relative flex-1 min-h-[44px] rounded-full font-sans text-sm font-semibold transition-colors ${
+                  className={`relative flex-1 min-h-[44px] rounded-full font-sans text-[13px] font-medium tracking-[0.01em] transition-all duration-200 active:scale-[0.98] ${
                     isSelected ? 'text-[#F6F3EE]' : 'text-ink-secondary'
                   }`}
                 >
@@ -130,7 +128,7 @@ const About = () => {
             })}
           </div>
 
-          <div className="min-h-[96px]">
+          <div className="min-h-[92px]">
             <AnimatePresence mode="wait">
               {activeTab === 'mission' ? (
                 <motion.p
@@ -139,7 +137,7 @@ const About = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.25 }}
-                  className="font-sans text-[15px] leading-[1.65] font-medium text-ink-primary"
+                  className="font-sans text-[14px] leading-[1.65] font-medium text-ink-primary"
                 >
                   To deliver enduring architectural and civil solutions that exceed client
                   expectations—anchored in structural safety, verified material integrity,
@@ -152,7 +150,7 @@ const About = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.25 }}
-                  className="font-sans text-[15px] leading-[1.65] font-medium text-ink-primary"
+                  className="font-sans text-[14px] leading-[1.65] font-medium text-ink-primary"
                 >
                   To stand as Pakistan&apos;s benchmark construction atelier—celebrated for
                   refined architectural craft, sustainable engineering, and spaces that elevate
@@ -165,7 +163,7 @@ const About = () => {
       </div>
 
       {/* ================================================================
-          DESKTOP ABOUT (>= 1024px) — Strictly Preserved Original Design
+          DESKTOP ABOUT (>= 1024px)
           ================================================================ */}
       <div className="hidden lg:block container mx-auto px-8 pb-24">
         <div className="grid grid-cols-12 gap-16 items-center">
@@ -173,7 +171,7 @@ const About = () => {
             <SectionTitle
               indexLabel="01 — Heritage & Philosophy"
               title="Shaping Space with"
-              italicAccent="Quiet Permanence"
+              accentText="Quiet Permanence"
               description="Founded in 2010, Bin Qasim Enterprises approaches every build as a lasting civic artifact—balancing timeless architectural proportion with disciplined structural execution."
             />
 
@@ -187,12 +185,14 @@ const About = () => {
                   transition={{ duration: 0.5, delay: 0.05 * idx }}
                   className="py-5 border-b border-[var(--border-subtle)] flex items-baseline gap-5"
                 >
-                  <span className="font-mono text-xs text-accent shrink-0">{item.code}</span>
+                  <span className="font-mono text-[10px] tracking-[0.16em] text-accent shrink-0">
+                    {item.code}
+                  </span>
                   <div>
-                    <h3 className="font-serif text-2xl font-medium text-ink-primary">
+                    <h3 className="font-display text-[1.35rem] tracking-[-0.02em] font-semibold text-ink-primary">
                       {item.title}
                     </h3>
-                    <p className="text-sm text-ink-secondary mt-1 leading-relaxed">
+                    <p className="font-sans text-[15px] xl:text-[16px] text-ink-secondary mt-1 leading-[1.7] max-w-[58ch]">
                       {item.detail}
                     </p>
                   </div>
@@ -223,14 +223,14 @@ const About = () => {
               <MaskedReveal delay={0.12} className="mt-6">
                 <div className="flex items-baseline justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
                   <div>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent block">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent block mb-1">
                       EST. 2010 // KARACHI
                     </span>
-                    <span className="font-serif text-4xl italic text-ink-primary">
+                    <span className="font-display text-[1.85rem] font-semibold tracking-[-0.025em] text-ink-primary">
                       {yearsOfCraft}+ Years of Craft
                     </span>
                   </div>
-                  <span className="font-mono text-xs text-ink-secondary">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary">
                     FIG. A1
                   </span>
                 </div>
@@ -251,13 +251,13 @@ const About = () => {
                     onClick={() => setActiveTab(tab)}
                     className="relative text-left pb-3 group"
                   >
-                    <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1">
+                    <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary mb-1">
                       {tab === 'mission' ? 'Directive 01' : 'Directive 02'}
                     </span>
                     <span
-                      className={`font-serif text-4xl whitespace-nowrap transition-colors duration-200 ${
+                      className={`font-display text-[1.75rem] font-semibold tracking-[-0.025em] whitespace-nowrap transition-colors duration-200 ${
                         isSelected
-                          ? 'italic text-accent'
+                          ? 'text-accent'
                           : 'text-ink-primary group-hover:text-accent'
                       }`}
                     >
@@ -275,7 +275,7 @@ const About = () => {
               })}
             </div>
 
-            <div className="col-span-8 min-h-[130px]">
+            <div className="col-span-8 min-h-[120px]">
               <AnimatePresence mode="wait">
                 {activeTab === 'mission' ? (
                   <motion.div
@@ -285,7 +285,7 @@ const About = () => {
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <p className="font-serif text-4xl leading-[1.3] text-ink-primary">
+                    <p className="font-display text-[1.65rem] xl:text-[1.85rem] leading-[1.45] tracking-[-0.015em] font-medium text-ink-primary max-w-[58ch]">
                       To deliver enduring architectural and civil solutions that exceed client
                       expectations—anchored in structural safety, verified material integrity,
                       and disciplined schedule delivery.
@@ -299,7 +299,7 @@ const About = () => {
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <p className="font-serif text-4xl leading-[1.3] text-ink-primary">
+                    <p className="font-display text-[1.65rem] xl:text-[1.85rem] leading-[1.45] tracking-[-0.015em] font-medium text-ink-primary max-w-[58ch]">
                       To stand as Pakistan&apos;s benchmark construction atelier—celebrated for
                       refined architectural craft, sustainable engineering, and spaces that elevate
                       everyday life across generations.
@@ -312,14 +312,14 @@ const About = () => {
         </div>
       </div>
 
-      {/* Continuous Slow-Scrolling Editorial Certifications Marquee (Both Views) */}
+      {/* Continuous Slow-Scrolling Editorial Certifications Marquee */}
       <div className="group/marquee border-y border-[var(--border-subtle)] py-4 lg:py-5 overflow-hidden bg-tonal">
         <div className="flex w-max animate-marquee">
           {[0, 1].map((dupIdx) => (
             <div key={dupIdx} className="flex items-center shrink-0">
               {MARQUEE_ITEMS.map((item) => (
                 <div key={`${dupIdx}-${item}`} className="flex items-center">
-                  <span className="font-sans lg:font-serif font-semibold lg:font-normal lg:italic text-base lg:text-3xl text-ink-primary px-5 lg:px-10 whitespace-nowrap">
+                  <span className="font-display font-semibold text-[1.0625rem] lg:text-[1.35rem] tracking-[-0.02em] text-ink-primary px-5 lg:px-10 whitespace-nowrap">
                     {item}
                   </span>
                   <span className="text-accent text-base lg:text-lg" aria-hidden="true">

@@ -96,7 +96,7 @@ const Header = () => {
             <BrandLogo />
           </button>
 
-          {/* Desktop Navigation (Strictly Untouched >= 1024px) */}
+          {/* Desktop Navigation */}
           <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-7">
             {NAV_LINKS.map((item) => {
               const isActive = activeLink === item.id;
@@ -105,7 +105,7 @@ const Header = () => {
                   key={item.id}
                   type="button"
                   onClick={() => handleNavClick(item.id)}
-                  className={`group relative py-1.5 text-sm font-medium transition-colors duration-200 ${
+                  className={`group relative py-1.5 font-sans text-[14px] font-medium transition-colors duration-200 ${
                     isActive
                       ? 'text-ink-primary'
                       : 'text-ink-secondary hover:text-ink-primary'
@@ -123,13 +123,13 @@ const Header = () => {
             })}
           </nav>
 
-          {/* Desktop Actions (Strictly Untouched >= 1024px) */}
+          {/* Desktop Actions */}
           <div className="hidden lg:flex items-center gap-4">
             <a
               href="tel:+923214853051"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-secondary hover:text-accent transition-colors"
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-secondary hover:text-accent transition-colors"
             >
-              <Phone size={13} className="text-accent" />
+              <Phone size={13} strokeWidth={1.5} className="text-accent" />
               <span>+92 321 4853051</span>
             </a>
 
@@ -138,14 +138,14 @@ const Header = () => {
             <button
               type="button"
               onClick={() => handleNavClick('contact')}
-              className="inline-flex items-center gap-1.5 bg-accent hover:bg-accent-hover text-[#F6F3EE] text-sm font-medium px-5 py-2.5 rounded-full transition-colors duration-200"
+              className="inline-flex items-center gap-1.5 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-sans text-[13px] font-medium tracking-[0.01em] px-5 py-2.5 rounded-full transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
             >
               <span>Get a Quote</span>
-              <ArrowUpRight size={15} />
+              <ArrowUpRight size={15} strokeWidth={1.5} />
             </button>
           </div>
 
-          {/* Mobile Right Cluster (< 1024px) */}
+          {/* Mobile Right Cluster */}
           <div className="lg:hidden flex items-center gap-2">
             <ThemeToggle />
             <button
@@ -153,10 +153,14 @@ const Header = () => {
               onClick={() => setIsOpen((prev) => !prev)}
               aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={isOpen}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3.5 rounded-full border border-[var(--border-subtle)] bg-tonal/80 text-ink-primary hover:border-accent/60 transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3.5 rounded-full border border-[var(--border-subtle)] bg-tonal/80 text-ink-primary hover:border-accent/60 transition-all duration-200 active:scale-[0.98]"
             >
-              {isOpen ? <X size={18} /> : <Menu size={18} />}
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em]">
+              {isOpen ? (
+                <X size={17} strokeWidth={1.5} />
+              ) : (
+                <Menu size={17} strokeWidth={1.5} />
+              )}
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em]">
                 {isOpen ? 'Close' : 'Menu'}
               </span>
             </button>
@@ -171,7 +175,7 @@ const Header = () => {
         />
       </header>
 
-      {/* Native-Grade App-Style Full-Screen Mobile Drawer */}
+      {/* Full-Screen Mobile Drawer */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -196,24 +200,24 @@ const Header = () => {
                     initial={{ opacity: 0, x: 16 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.04 * idx, duration: 0.3 }}
-                    className="flex items-center justify-between min-h-[54px] py-3 border-b border-[var(--border-subtle)] text-left"
+                    className="flex items-center justify-between min-h-[52px] py-3 border-b border-[var(--border-subtle)] text-left"
                   >
                     <div className="flex items-center gap-3">
                       <span
                         aria-hidden="true"
-                        className={`w-2 h-2 rounded-full transition-colors ${
+                        className={`w-1.5 h-1.5 rounded-full transition-colors ${
                           isActive ? 'bg-accent' : 'bg-transparent'
                         }`}
                       />
                       <span
-                        className={`font-sans text-2xl font-semibold tracking-tight transition-colors ${
+                        className={`font-display text-[1.25rem] font-semibold tracking-[-0.02em] transition-colors ${
                           isActive ? 'text-accent' : 'text-ink-primary'
                         }`}
                       >
                         {item.name}
                       </span>
                     </div>
-                    <span className="font-mono text-[11px] text-ink-secondary">
+                    <span className="font-mono text-[10px] tracking-[0.16em] text-ink-secondary">
                       0{idx + 1}
                     </span>
                   </motion.button>
@@ -221,22 +225,21 @@ const Header = () => {
               })}
             </nav>
 
-            {/* Bottom Thumb-Zone Action Bar */}
             <div className="mt-6 pt-5 border-t border-[var(--border-subtle)] grid grid-cols-2 gap-3">
               <a
                 href="tel:+923214853051"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] rounded-full border border-[var(--border-subtle)] bg-tonal/60 font-sans text-sm font-semibold text-ink-primary"
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] rounded-full border border-[var(--border-subtle)] bg-tonal/60 font-sans text-[13px] font-medium tracking-[0.01em] text-ink-primary transition-all duration-200 active:scale-[0.98]"
               >
-                <Phone size={15} className="text-accent" />
+                <Phone size={15} strokeWidth={1.5} className="text-accent" />
                 <span>Call Now</span>
               </a>
               <button
                 type="button"
                 onClick={() => handleNavClick('contact')}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[48px] rounded-full bg-accent hover:bg-accent-hover text-[#F6F3EE] font-sans text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[48px] rounded-full bg-accent hover:bg-accent-hover text-[#F6F3EE] font-sans text-[13px] font-medium tracking-[0.01em] transition-all duration-200 active:scale-[0.98]"
               >
                 <span>Get a Quote</span>
-                <ArrowUpRight size={16} />
+                <ArrowUpRight size={15} strokeWidth={1.5} />
               </button>
             </div>
           </motion.div>

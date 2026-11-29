@@ -45,10 +45,6 @@ interface DesktopHorizontalShowcaseProps {
   onSelect: (project: Project) => void;
 }
 
-/**
- * Isolated component for scroll-driven horizontal glide so trackContainerRef
- * is guaranteed to be mounted whenever Framer Motion's useScroll initializes.
- */
 const DesktopHorizontalShowcase = ({
   projects,
   onSelect,
@@ -173,11 +169,11 @@ const DesktopHorizontalShowcase = ({
           <div className="container mx-auto px-8 mt-6">
             <div className="flex items-center justify-between gap-6 pt-4 border-t border-[var(--border-subtle)]">
               <div className="flex items-center gap-4">
-                <span className="font-mono text-xs text-accent">
+                <span className="font-mono text-[10px] tracking-[0.16em] text-accent">
                   {String(activeSlideIndex + 1).padStart(2, '0')} /{' '}
                   {String(projects.length).padStart(2, '0')}
                 </span>
-                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary">
                   Scroll to glide gallery
                 </span>
               </div>
@@ -195,18 +191,18 @@ const DesktopHorizontalShowcase = ({
                   onClick={() => scrollToProjectStep(activeSlideIndex - 1)}
                   disabled={activeSlideIndex === 0}
                   aria-label="Previous project in showcase"
-                  className="w-10 h-10 rounded-full border border-[var(--border-subtle)] text-ink-primary hover:border-accent hover:text-accent disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                  className="w-10 h-10 rounded-full border border-[var(--border-subtle)] text-ink-primary hover:border-accent hover:text-accent disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition-all duration-200 active:scale-[0.98]"
                 >
-                  <ArrowLeft size={16} />
+                  <ArrowLeft size={16} strokeWidth={1.5} />
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollToProjectStep(activeSlideIndex + 1)}
                   disabled={activeSlideIndex >= projects.length - 1}
                   aria-label="Next project in showcase"
-                  className="w-10 h-10 rounded-full border border-[var(--border-subtle)] text-ink-primary hover:border-accent hover:text-accent disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                  className="w-10 h-10 rounded-full border border-[var(--border-subtle)] text-ink-primary hover:border-accent hover:text-accent disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition-all duration-200 active:scale-[0.98]"
                 >
-                  <ArrowRight size={16} />
+                  <ArrowRight size={16} strokeWidth={1.5} />
                 </button>
               </div>
             </div>
@@ -258,8 +254,8 @@ const Projects = () => {
     activeCategory === 'All'
       ? projects
       : projects.filter(
-          (project) => project.category.toLowerCase() === activeCategory.toLowerCase()
-        );
+        (project) => project.category.toLowerCase() === activeCategory.toLowerCase()
+      );
 
   const handleCategorySelect = (category: string) => {
     setActiveCategory(category);
@@ -300,23 +296,23 @@ const Projects = () => {
   return (
     <section
       id="projects"
-      className="relative bg-tonal rounded-t-[2rem] lg:rounded-t-[5rem] -mt-8 lg:-mt-20 pt-14 lg:pt-24"
+      className="relative bg-tonal rounded-t-[2rem] lg:rounded-t-[5rem] -mt-8 lg:-mt-20 pt-12 lg:pt-24"
     >
       {/* ================================================================
           MOBILE & TABLET PROJECTS (< 1024px) — Peek Snap Carousel
           ================================================================ */}
       <div className="lg:hidden pb-10">
-        <div className="px-5 pb-6">
+        <div className="px-5 pb-5">
           <SectionTitle
             indexLabel="03 — Selected Works"
             title="Portfolio of"
-            italicAccent="Built Landmarks"
+            accentText="Built Landmarks"
             description="Swipe through completed projects and tap any card to open its dossier."
           />
         </div>
 
         {/* Single-Row Horizontally Scrollable Filter Chips */}
-        <div className="overflow-x-auto no-scrollbar flex gap-2 px-5 pb-6">
+        <div className="overflow-x-auto no-scrollbar flex gap-2 px-5 pb-5">
           {CATEGORIES.map((category) => {
             const isSelected = activeCategory === category;
             return (
@@ -324,7 +320,7 @@ const Projects = () => {
                 key={category}
                 type="button"
                 onClick={() => handleCategorySelect(category)}
-                className={`relative shrink-0 min-h-[44px] px-4 py-2 rounded-full font-mono text-[11px] uppercase tracking-[0.12em] border transition-colors ${
+                className={`relative shrink-0 min-h-[44px] px-4 py-2 rounded-full font-sans text-[13px] font-medium tracking-[0.01em] border transition-all duration-200 active:scale-[0.98] ${
                   isSelected
                     ? 'bg-accent border-accent text-[#F6F3EE]'
                     : 'bg-canvas/55 border-[var(--border-subtle)] text-ink-secondary'
@@ -352,22 +348,22 @@ const Projects = () => {
         ) : filteredProjects.length === 0 ? (
           <div className="px-5 pb-6">
             <div className="py-10 px-5 rounded-2xl bg-canvas/60 border border-[var(--border-subtle)] text-center">
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent block mb-2">
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent block mb-2">
                 Archive // {activeCategory}
               </span>
-              <h3 className="font-sans text-xl font-bold text-ink-primary mb-2">
+              <h3 className="font-display text-[1.0625rem] leading-[1.3] tracking-[-0.015em] font-semibold text-ink-primary mb-2">
                 No {activeCategory} Dossiers Yet
               </h3>
-              <p className="text-[14px] text-ink-secondary mb-5">
+              <p className="font-sans text-[14px] leading-[1.65] text-ink-secondary mb-5">
                 Our civil team accepts bespoke {activeCategory.toLowerCase()} builds nationwide.
               </p>
               <button
                 type="button"
                 onClick={() => scrollToSection('contact')}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-accent text-[#F6F3EE] text-sm font-semibold px-6 py-3 rounded-full"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-accent text-[#F6F3EE] font-sans text-[13px] font-medium tracking-[0.01em] px-6 py-3 rounded-full transition-all duration-200 active:scale-[0.98]"
               >
                 <span>Discuss a Project</span>
-                <ArrowRight size={15} />
+                <ArrowRight size={15} strokeWidth={1.5} />
               </button>
             </div>
           </div>
@@ -390,7 +386,7 @@ const Projects = () => {
                     <button
                       type="button"
                       onClick={() => setSelectedProject(project)}
-                      className="w-full text-left rounded-2xl bg-canvas/75 border border-[var(--border-subtle)] overflow-hidden transition-transform active:scale-[0.99]"
+                      className="w-full text-left rounded-2xl bg-canvas/75 border border-[var(--border-subtle)] overflow-hidden transition-all duration-200 active:scale-[0.98]"
                     >
                       <div className="relative aspect-[4/3] w-full overflow-hidden bg-canvas">
                         <img
@@ -400,25 +396,25 @@ const Projects = () => {
                           className="w-full h-full object-cover"
                         />
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-                        <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-canvas/90 backdrop-blur-sm font-mono text-[10px] uppercase tracking-[0.12em] text-ink-primary">
+                        <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-canvas/90 backdrop-blur-sm font-mono text-[10px] uppercase tracking-[0.16em] text-ink-primary">
                           {project.category}
                         </span>
-                        <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-canvas/90 backdrop-blur-sm font-mono text-[10px] text-accent">
+                        <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-canvas/90 backdrop-blur-sm font-mono text-[10px] tracking-[0.16em] text-accent">
                           {String(index + 1).padStart(2, '0')}
                         </span>
                       </div>
 
                       <div className="p-4">
-                        <h3 className="font-sans text-xl font-bold text-ink-primary leading-snug line-clamp-1">
+                        <h3 className="font-display text-[1.0625rem] leading-[1.3] tracking-[-0.015em] font-semibold text-ink-primary line-clamp-1">
                           {project.title}
                         </h3>
-                        <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-secondary">
+                        <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary">
                           <span className="truncate">{project.location}</span>
                           <span className="text-accent shrink-0">{project.duration}</span>
                         </div>
-                        <div className="mt-3 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs font-semibold text-accent">
+                        <div className="mt-3 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between font-sans text-[13px] font-medium tracking-[0.01em] text-accent">
                           <span>View Case Study</span>
-                          <ArrowUpRight size={15} />
+                          <ArrowUpRight size={15} strokeWidth={1.5} />
                         </div>
                       </div>
                     </button>
@@ -427,7 +423,6 @@ const Projects = () => {
               })}
             </div>
 
-            {/* Interactive Scroll-Synced Dot Indicators */}
             {filteredProjects.length > 1 && (
               <div className="flex items-center justify-center gap-2 pt-2 px-5">
                 {filteredProjects.map((project, idx) => {
@@ -441,9 +436,8 @@ const Projects = () => {
                       className="min-w-[28px] min-h-[36px] flex items-center justify-center"
                     >
                       <span
-                        className={`block h-1.5 rounded-full transition-all duration-300 ${
-                          isActive ? 'w-6 bg-accent' : 'w-1.5 bg-ink-secondary/35'
-                        }`}
+                        className={`block h-1.5 rounded-full transition-all duration-300 ${isActive ? 'w-6 bg-accent' : 'w-1.5 bg-ink-secondary/35'
+                          }`}
                       />
                     </button>
                   );
@@ -455,7 +449,7 @@ const Projects = () => {
       </div>
 
       {/* ================================================================
-          DESKTOP PROJECTS (>= 1024px) — Strictly Preserved Original Design
+          DESKTOP PROJECTS (>= 1024px)
           ================================================================ */}
       <div className="hidden lg:block">
         <div className="container mx-auto px-8 pb-10">
@@ -463,7 +457,7 @@ const Projects = () => {
             <SectionTitle
               indexLabel="03 — Selected Works"
               title="Portfolio of"
-              italicAccent="Built Landmarks"
+              accentText="Built Landmarks"
               description="Glide across our residential, commercial, industrial, and renovation commissions—select any frame to inspect its full dossier."
             />
 
@@ -475,7 +469,7 @@ const Projects = () => {
                     key={category}
                     type="button"
                     onClick={() => handleCategorySelect(category)}
-                    className={`relative px-4 py-2 rounded-full font-mono text-[11px] uppercase tracking-[0.12em] transition-colors duration-200 border ${
+                    className={`relative px-4 py-2 rounded-full font-sans text-[13px] font-medium tracking-[0.01em] transition-all duration-200 active:scale-[0.98] border ${
                       isSelected
                         ? 'text-[#F6F3EE] border-accent'
                         : 'text-ink-secondary border-[var(--border-subtle)] hover:text-ink-primary hover:border-accent/50'
@@ -514,23 +508,23 @@ const Projects = () => {
         ) : filteredProjects.length === 0 ? (
           <div className="container mx-auto px-8 pb-20">
             <div className="py-14 border-y border-[var(--border-subtle)] text-center max-w-2xl mx-auto">
-              <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent block mb-3">
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent block mb-3">
                 Archive // {activeCategory}
               </span>
-              <h3 className="font-serif text-4xl font-medium text-ink-primary mb-3">
+              <h3 className="font-display text-[1.35rem] tracking-[-0.02em] font-semibold text-ink-primary mb-3">
                 No Published {activeCategory} Dossiers Yet
               </h3>
-              <p className="text-ink-secondary mb-7">
+              <p className="font-sans text-[15px] xl:text-[16px] leading-[1.7] text-ink-secondary mb-7 max-w-[58ch] mx-auto">
                 Our civil engineering team executes bespoke {activeCategory.toLowerCase()} builds
                 across Karachi and nationwide.
               </p>
               <button
                 type="button"
                 onClick={() => scrollToSection('contact')}
-                className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium px-7 py-3.5 rounded-full transition-colors"
+                className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-sans text-[13px] font-medium tracking-[0.01em] px-7 py-3.5 rounded-full transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
               >
                 <span>Discuss a {activeCategory} Project</span>
-                <ArrowRight size={16} />
+                <ArrowRight size={15} strokeWidth={1.5} />
               </button>
             </div>
           </div>

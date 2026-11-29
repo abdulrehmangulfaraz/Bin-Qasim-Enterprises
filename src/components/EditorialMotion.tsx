@@ -21,10 +21,10 @@ export const MaskedReveal = ({
   return (
     <div ref={containerRef} className={`overflow-hidden ${className}`}>
       <motion.div
-        initial={{ y: 28, opacity: 0 }}
-        animate={shouldReveal ? { y: 0, opacity: 1 } : { y: 28, opacity: 0 }}
+        initial={{ y: 24, opacity: 0 }}
+        animate={shouldReveal ? { y: 0, opacity: 1 } : { y: 24, opacity: 0 }}
         transition={{
-          duration: 0.72,
+          duration: 0.68,
           delay,
           ease: [0.22, 1, 0.36, 1],
         }}
@@ -38,6 +38,7 @@ export const MaskedReveal = ({
 interface SectionTitleProps {
   indexLabel: string;
   title: string;
+  accentText?: string;
   italicAccent?: string;
   description?: string;
   align?: 'left' | 'center';
@@ -48,6 +49,7 @@ interface SectionTitleProps {
 export const SectionTitle = ({
   indexLabel,
   title,
+  accentText,
   italicAccent,
   description,
   align = 'left',
@@ -55,6 +57,7 @@ export const SectionTitle = ({
   className = '',
 }: SectionTitleProps) => {
   const isCentered = align === 'center';
+  const highlighted = accentText ?? italicAccent;
 
   return (
     <div
@@ -62,7 +65,7 @@ export const SectionTitle = ({
     >
       <MaskedReveal immediate={immediate}>
         <div
-          className={`inline-flex items-center gap-2.5 lg:gap-3 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] lg:tracking-[0.16em] text-accent mb-3 lg:mb-4 ${
+          className={`inline-flex items-center gap-2.5 lg:gap-3 font-mono text-[10px] tracking-[0.16em] uppercase text-accent mb-3 lg:mb-4 ${
             isCentered ? 'justify-center' : ''
           }`}
         >
@@ -71,20 +74,22 @@ export const SectionTitle = ({
         </div>
       </MaskedReveal>
 
-      <MaskedReveal delay={0.08} immediate={immediate}>
-        <h2 className="font-sans lg:font-serif text-[1.95rem] sm:text-4xl lg:text-[3.75rem] font-bold lg:font-medium tracking-[-0.03em] lg:tracking-[-0.025em] leading-[1.08] lg:leading-[1.04] text-ink-primary">
+      <MaskedReveal delay={0.07} immediate={immediate}>
+        <h2 className="font-display text-[1.45rem] sm:text-[1.75rem] lg:text-[2.5rem] xl:text-[2.85rem] font-semibold tracking-[-0.025em] lg:tracking-[-0.03em] leading-[1.18] lg:leading-[1.12] text-ink-primary">
           {title}{' '}
-          {italicAccent && (
-            <em className="not-italic lg:italic font-bold lg:font-normal text-accent">
-              {italicAccent}
-            </em>
+          {highlighted && (
+            <span className="text-accent font-semibold">{highlighted}</span>
           )}
         </h2>
       </MaskedReveal>
 
       {description && (
-        <MaskedReveal delay={0.14} immediate={immediate}>
-          <p className="mt-3.5 lg:mt-5 text-[15px] lg:text-lg text-ink-secondary leading-[1.65] lg:leading-relaxed">
+        <MaskedReveal delay={0.13} immediate={immediate}>
+          <p
+            className={`mt-3 lg:mt-4 font-sans text-[14px] lg:text-[15px] xl:text-[16px] text-ink-secondary leading-[1.65] lg:leading-[1.7] max-w-[58ch] ${
+              isCentered ? 'mx-auto' : ''
+            }`}
+          >
             {description}
           </p>
         </MaskedReveal>

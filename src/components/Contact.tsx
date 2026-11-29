@@ -70,82 +70,79 @@ const Contact = () => {
   };
 
   const underlineFieldClasses =
-    'w-full bg-transparent border-0 border-b border-[var(--border-subtle)] focus:border-accent focus:outline-none px-0 py-3.5 text-base text-ink-primary placeholder:text-ink-secondary/75 transition-colors rounded-none';
+    'w-full bg-transparent border-0 border-b border-[var(--border-subtle)] focus:border-accent focus:outline-none px-0 py-3.5 text-[16px] text-ink-primary placeholder:text-ink-secondary/75 transition-colors rounded-none';
 
   const mobileFieldClasses =
-    'w-full text-base py-3.5 px-4 rounded-xl bg-canvas border border-[var(--border-subtle)] text-ink-primary placeholder:text-ink-secondary/75 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 transition-colors';
+    'w-full text-[16px] py-3.5 px-4 rounded-xl bg-canvas border border-[var(--border-subtle)] text-ink-primary placeholder:text-ink-secondary/75 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 transition-colors';
 
   return (
     <section
       id="contact"
-      className="bg-tonal relative py-14 px-5 pb-20 lg:py-0 lg:px-0 lg:pt-20 lg:pb-32"
+      className="bg-tonal relative py-12 px-5 pb-16 lg:py-24 lg:px-0 lg:pb-32"
     >
       {/* ================================================================
-          MOBILE & TABLET CONTACT (< 1024px) — Quick-Action Strip + Spacious Form
+          MOBILE & TABLET CONTACT (< 1024px)
           ================================================================ */}
       <div className="lg:hidden">
         <SectionTitle
           indexLabel="05 — Commission"
           title="Let's Build Something"
-          italicAccent="Enduring"
+          accentText="Enduring"
           description="Reach our Karachi office directly or send your project requirements below."
         />
 
-        {/* Quick-Action Contact Strip */}
-        <div className="mt-7 grid grid-cols-2 gap-3">
+        <div className="mt-6 grid grid-cols-2 gap-3">
           <a
             href="tel:+923214853051"
-            className="min-h-[76px] rounded-2xl bg-canvas/85 border border-[var(--border-subtle)] p-4 flex flex-col justify-between hover:border-accent transition-colors"
+            className="min-h-[74px] rounded-2xl bg-canvas/85 border border-[var(--border-subtle)] p-4 flex flex-col justify-between hover:border-accent transition-all duration-200 active:scale-[0.98]"
           >
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent">
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
                 Call Us
               </span>
-              <Phone size={15} className="text-accent" />
+              <Phone size={15} strokeWidth={1.5} className="text-accent" />
             </div>
-            <span className="font-sans text-sm font-bold text-ink-primary mt-2">
+            <span className="font-display text-[14px] font-semibold text-ink-primary mt-2">
               +92 321 4853051
             </span>
           </a>
 
           <a
             href="mailto:binqasim.enterprises.pk@gmail.com"
-            className="min-h-[76px] rounded-2xl bg-canvas/85 border border-[var(--border-subtle)] p-4 flex flex-col justify-between hover:border-accent transition-colors min-w-0"
+            className="min-h-[74px] rounded-2xl bg-canvas/85 border border-[var(--border-subtle)] p-4 flex flex-col justify-between hover:border-accent transition-all duration-200 active:scale-[0.98] min-w-0"
           >
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent">
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
                 Email Us
               </span>
-              <Mail size={15} className="text-accent" />
+              <Mail size={15} strokeWidth={1.5} className="text-accent" />
             </div>
-            <span className="font-sans text-xs font-bold text-ink-primary truncate mt-2">
+            <span className="font-display text-[13px] font-semibold text-ink-primary truncate mt-2">
               binqasim.enterprises.pk
             </span>
           </a>
         </div>
 
-        {/* Compact HQ Address Row */}
         <div className="mt-3 rounded-2xl bg-canvas/60 border border-[var(--border-subtle)] p-4 flex items-start gap-3">
-          <MapPin size={16} className="text-accent shrink-0 mt-0.5" />
-          <p className="text-[13px] text-ink-secondary leading-relaxed">
+          <MapPin size={16} strokeWidth={1.5} className="text-accent shrink-0 mt-0.5" />
+          <p className="font-sans text-[13px] text-ink-secondary leading-[1.6]">
             House # 998, 1st floor, Allah Wala Town, near Sufaid Masjid, Korangi Crossing, Karachi
           </p>
         </div>
 
-        {/* Spacious Mobile Netlify Inquiry Form */}
         <form
           name="contact"
           method="POST"
           data-netlify="true"
           onSubmit={handleSubmit}
-          className="mt-8 space-y-4"
+          className="mt-7 space-y-4"
         >
           <input type="hidden" name="form-name" value="contact" />
 
           <div>
             <label
               htmlFor="mobile-contact-name"
-              className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary mb-1.5"
+              className="block font-sans text-[12px] font-medium text-ink-secondary mb-1.5"
             >
               Full Name *
             </label>
@@ -164,7 +161,7 @@ const Contact = () => {
           <div>
             <label
               htmlFor="mobile-contact-email"
-              className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary mb-1.5"
+              className="block font-sans text-[12px] font-medium text-ink-secondary mb-1.5"
             >
               Email Address *
             </label>
@@ -183,7 +180,7 @@ const Contact = () => {
           <div>
             <label
               htmlFor="mobile-contact-phone"
-              className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary mb-1.5"
+              className="block font-sans text-[12px] font-medium text-ink-secondary mb-1.5"
             >
               Phone Number
             </label>
@@ -201,7 +198,7 @@ const Contact = () => {
           <div>
             <label
               htmlFor="mobile-contact-service"
-              className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary mb-1.5"
+              className="block font-sans text-[12px] font-medium text-ink-secondary mb-1.5"
             >
               Discipline
             </label>
@@ -225,7 +222,7 @@ const Contact = () => {
           <div>
             <label
               htmlFor="mobile-contact-message"
-              className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary mb-1.5"
+              className="block font-sans text-[12px] font-medium text-ink-secondary mb-1.5"
             >
               Project Brief &amp; Scope *
             </label>
@@ -244,32 +241,31 @@ const Contact = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full min-h-[52px] inline-flex items-center justify-center gap-2.5 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-sans text-sm font-semibold px-6 py-4 rounded-full transition-colors disabled:opacity-60"
+            className="w-full min-h-[50px] inline-flex items-center justify-center gap-2.5 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-sans text-[13px] font-medium tracking-[0.01em] px-6 py-3.5 rounded-full transition-all duration-200 active:scale-[0.98] disabled:opacity-60"
           >
             <span>{isSubmitting ? 'Dispatching...' : 'Send Project Brief'}</span>
-            <ArrowRight size={17} />
+            <ArrowRight size={15} strokeWidth={1.5} />
           </button>
 
           {submissionStatus && (
             <div
               role="status"
-              className={`p-4 rounded-2xl border text-sm flex items-start gap-3 ${
+              className={`p-4 rounded-2xl border font-sans text-[14px] flex items-start gap-3 ${
                 submissionStatus.type === 'error'
                   ? 'bg-red-500/10 border-red-500/40 text-red-700 dark:text-red-300'
                   : 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 dark:text-emerald-300'
               }`}
             >
               {submissionStatus.type === 'error' ? (
-                <AlertCircle size={18} className="shrink-0 mt-0.5 text-red-500" />
+                <AlertCircle size={17} strokeWidth={1.5} className="shrink-0 mt-0.5 text-red-500" />
               ) : (
-                <CheckCircle2 size={18} className="shrink-0 mt-0.5 text-emerald-500" />
+                <CheckCircle2 size={17} strokeWidth={1.5} className="shrink-0 mt-0.5 text-emerald-500" />
               )}
               <span>{submissionStatus.message}</span>
             </div>
           )}
         </form>
 
-        {/* Rounded Map Container */}
         <div className="mt-8 rounded-2xl overflow-hidden border border-[var(--border-subtle)]">
           <iframe
             title="Bin Qasim Enterprises Location Map (Mobile)"
@@ -289,7 +285,7 @@ const Contact = () => {
       </div>
 
       {/* ================================================================
-          DESKTOP CONTACT (>= 1024px) — Strictly Preserved Original Design
+          DESKTOP CONTACT (>= 1024px)
           ================================================================ */}
       <div className="hidden lg:block container mx-auto px-8">
         <div className="grid grid-cols-12 gap-16 items-start">
@@ -297,40 +293,40 @@ const Contact = () => {
             <SectionTitle
               indexLabel="05 — Commission"
               title="Let's Build Something"
-              italicAccent="Enduring"
+              accentText="Enduring"
               description="Share your plot size, structural scope, or commercial timeline with our Karachi office."
             />
 
             <div className="mt-10 border-t border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
               <div className="py-5">
-                <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1.5">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary mb-1.5">
                   Telephone
                 </span>
                 <a
                   href="tel:+923214853051"
-                  className="font-serif text-3xl text-ink-primary hover:text-accent transition-colors"
+                  className="font-display text-[1.35rem] font-semibold tracking-[-0.02em] text-ink-primary hover:text-accent transition-colors"
                 >
                   +92 321 4853051
                 </a>
               </div>
 
               <div className="py-5">
-                <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1.5">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary mb-1.5">
                   Email Dispatch
                 </span>
                 <a
                   href="mailto:binqasim.enterprises.pk@gmail.com"
-                  className="font-serif text-2xl text-ink-primary hover:text-accent transition-colors break-all"
+                  className="font-display text-[1.2rem] font-semibold tracking-[-0.02em] text-ink-primary hover:text-accent transition-colors break-all"
                 >
                   binqasim.enterprises.pk@gmail.com
                 </a>
               </div>
 
               <div className="py-5">
-                <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1.5">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary mb-1.5">
                   Karachi Headquarters
                 </span>
-                <p className="text-base text-ink-primary leading-relaxed">
+                <p className="font-sans text-[15px] text-ink-primary leading-[1.7] max-w-[58ch]">
                   House # 998, 1st floor, Allah Wala Town,
                   <br />
                   near Sufaid Masjid, Korangi Crossing,
@@ -340,10 +336,10 @@ const Contact = () => {
               </div>
 
               <div className="py-5">
-                <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1.5">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary mb-1.5">
                   Studio Hours
                 </span>
-                <p className="text-base text-ink-primary">
+                <p className="font-sans text-[15px] text-ink-primary">
                   Monday – Saturday · 09:00 – 18:00 PKT
                 </p>
               </div>
@@ -364,7 +360,7 @@ const Contact = () => {
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+                    className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
                   >
                     Full Name *
                   </label>
@@ -383,7 +379,7 @@ const Contact = () => {
                 <div>
                   <label
                     htmlFor="contact-email"
-                    className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+                    className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
                   >
                     Email Address *
                   </label>
@@ -404,7 +400,7 @@ const Contact = () => {
                 <div>
                   <label
                     htmlFor="contact-phone"
-                    className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+                    className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
                   >
                     Phone Number
                   </label>
@@ -422,7 +418,7 @@ const Contact = () => {
                 <div>
                   <label
                     htmlFor="contact-service"
-                    className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+                    className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
                   >
                     Discipline
                   </label>
@@ -461,7 +457,7 @@ const Contact = () => {
               <div>
                 <label
                   htmlFor="contact-message"
-                  className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+                  className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
                 >
                   Project Brief &amp; Scope *
                 </label>
@@ -481,11 +477,12 @@ const Contact = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="group inline-flex items-center justify-center gap-3 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium px-8 py-4 rounded-full transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="group inline-flex items-center justify-center gap-3 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-sans text-[13px] font-medium tracking-[0.01em] px-8 py-4 rounded-full transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <span>{isSubmitting ? 'Dispatching...' : 'Send Project Brief'}</span>
                   <ArrowRight
-                    size={17}
+                    size={16}
+                    strokeWidth={1.5}
                     className="transition-transform duration-300 group-hover:translate-x-1"
                   />
                 </button>
@@ -494,16 +491,16 @@ const Contact = () => {
               {submissionStatus && (
                 <div
                   role="status"
-                  className={`p-4 rounded-2xl border text-sm flex items-start gap-3 ${
+                  className={`p-4 rounded-2xl border font-sans text-[14px] flex items-start gap-3 ${
                     submissionStatus.type === 'error'
                       ? 'bg-red-500/10 border-red-500/40 text-red-700 dark:text-red-300'
                       : 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 dark:text-emerald-300'
                   }`}
                 >
                   {submissionStatus.type === 'error' ? (
-                    <AlertCircle size={18} className="shrink-0 mt-0.5 text-red-500" />
+                    <AlertCircle size={17} strokeWidth={1.5} className="shrink-0 mt-0.5 text-red-500" />
                   ) : (
-                    <CheckCircle2 size={18} className="shrink-0 mt-0.5 text-emerald-500" />
+                    <CheckCircle2 size={17} strokeWidth={1.5} className="shrink-0 mt-0.5 text-emerald-500" />
                   )}
                   <span>{submissionStatus.message}</span>
                 </div>

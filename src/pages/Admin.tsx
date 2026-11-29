@@ -223,17 +223,16 @@ const Admin = () => {
   };
 
   const underlineFieldClasses =
-    'w-full bg-transparent border-0 border-b border-[var(--border-subtle)] focus:border-accent focus:outline-none px-0 py-3 text-base text-ink-primary placeholder:text-ink-secondary/60 transition-colors rounded-none';
+    'w-full bg-transparent border-0 border-b border-[var(--border-subtle)] focus:border-accent focus:outline-none px-0 py-3 text-[16px] text-ink-primary placeholder:text-ink-secondary/60 transition-colors rounded-none';
 
   return (
     <div className="min-h-screen bg-canvas bg-drafting-grid text-ink-secondary transition-colors duration-500">
-      {/* Editorial Top Bar */}
       <header className="sticky top-0 z-30 bg-canvas/85 backdrop-blur-md border-b border-[var(--border-subtle)]">
         <div className="container mx-auto px-4 lg:px-8 py-3 lg:py-4 flex flex-wrap items-center justify-between gap-3 lg:gap-4">
           <div className="flex items-center gap-5">
             <BrandLogo />
             <span className="hidden sm:inline-block h-6 w-px bg-[var(--border-subtle)]" />
-            <span className="hidden sm:inline-block font-mono text-xs uppercase tracking-[0.14em] text-accent">
+            <span className="hidden sm:inline-block font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
               Portfolio Publisher
             </span>
           </div>
@@ -243,9 +242,9 @@ const Admin = () => {
 
             <Link
               to="/"
-              className="inline-flex items-center gap-2 min-h-[44px] lg:min-h-0 px-3.5 lg:px-4 py-2 rounded-full border border-[var(--border-subtle)] hover:border-accent font-mono text-[11px] uppercase tracking-[0.1em] text-ink-primary transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] lg:min-h-0 px-3.5 lg:px-4 py-2 rounded-full border border-[var(--border-subtle)] hover:border-accent font-sans text-[13px] font-medium tracking-[0.01em] text-ink-primary transition-all duration-200 active:scale-[0.98]"
             >
-              <ArrowLeft size={14} className="text-accent" />
+              <ArrowLeft size={14} strokeWidth={1.5} className="text-accent" />
               <span className="hidden sm:inline">Public Site</span>
               <span className="sm:hidden">Site</span>
             </Link>
@@ -253,27 +252,26 @@ const Admin = () => {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-2 min-h-[44px] lg:min-h-0 px-3.5 lg:px-4 py-2 rounded-full border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 font-mono text-[11px] uppercase tracking-[0.1em] text-red-700 dark:text-red-300 transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] lg:min-h-0 px-3.5 lg:px-4 py-2 rounded-full border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 font-sans text-[13px] font-medium tracking-[0.01em] text-red-700 dark:text-red-300 transition-all duration-200 active:scale-[0.98]"
             >
-              <LogOut size={14} />
+              <LogOut size={14} strokeWidth={1.5} />
               <span>Logout</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="container mx-auto px-5 lg:px-8 py-10 lg:py-16 max-w-4xl">
         <div className="pb-6 lg:pb-8 mb-8 lg:mb-10 border-b border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="block font-mono text-[11px] uppercase tracking-[0.16em] text-accent mb-2">
+            <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-accent mb-2">
               Repository // Main Branch
             </span>
-            <h1 className="font-sans lg:font-serif text-3xl sm:text-4xl lg:text-5xl font-bold lg:font-medium text-ink-primary">
-              Publish <em className="not-italic lg:italic font-bold lg:font-normal text-accent">Case Study</em>
+            <h1 className="font-display text-[1.45rem] sm:text-[1.75rem] lg:text-[2.5rem] font-semibold tracking-[-0.025em] lg:tracking-[-0.03em] leading-[1.18] lg:leading-[1.12] text-ink-primary">
+              Publish <span className="text-accent font-semibold">Case Study</span>
             </h1>
           </div>
-          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-secondary">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary">
             GitHub Octokit Sync
           </span>
         </div>
@@ -282,7 +280,7 @@ const Admin = () => {
           <div>
             <label
               htmlFor="title"
-              className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+              className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
             >
               Project Title *
             </label>
@@ -302,7 +300,7 @@ const Admin = () => {
             <div>
               <label
                 htmlFor="category"
-                className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+                className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
               >
                 Category *
               </label>
@@ -332,7 +330,7 @@ const Admin = () => {
             <div>
               <label
                 htmlFor="location"
-                className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+                className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
               >
                 Location *
               </label>
@@ -353,7 +351,7 @@ const Admin = () => {
             <div>
               <label
                 htmlFor="value"
-                className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+                className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
               >
                 Project Value *
               </label>
@@ -372,7 +370,7 @@ const Admin = () => {
             <div>
               <label
                 htmlFor="duration"
-                className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+                className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
               >
                 Project Duration *
               </label>
@@ -392,13 +390,13 @@ const Admin = () => {
           <div>
             <label
               htmlFor="image"
-              className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-3"
+              className="block font-sans text-[12px] font-medium text-ink-secondary mb-3"
             >
               Project Photography * (JPG / PNG / WebP)
             </label>
             <div className="p-6 rounded-2xl bg-tonal/60 border border-dashed border-[var(--border-subtle)] hover:border-accent/60 transition-colors">
-              <div className="flex items-center gap-3 mb-3 text-ink-secondary text-sm">
-                <UploadCloud size={18} className="text-accent shrink-0" />
+              <div className="flex items-center gap-3 mb-3 font-sans text-[14px] text-ink-secondary">
+                <UploadCloud size={18} strokeWidth={1.5} className="text-accent shrink-0" />
                 <span>Select architectural photographs to upload directly to GitHub.</span>
               </div>
               <input
@@ -408,7 +406,7 @@ const Admin = () => {
                 name="image"
                 onChange={handleFileChange}
                 accept="image/*"
-                className="w-full text-sm text-ink-secondary file:mr-4 file:py-2 file:px-4 file:rounded-full file:border file:border-accent/50 file:text-xs file:font-mono file:uppercase file:tracking-[0.1em] file:bg-canvas file:text-accent hover:file:bg-accent hover:file:text-[#F6F3EE] cursor-pointer"
+                className="w-full font-sans text-[14px] text-ink-secondary file:mr-4 file:py-2 file:px-4 file:rounded-full file:border file:border-accent/50 file:text-[12px] file:font-medium file:bg-canvas file:text-accent hover:file:bg-accent hover:file:text-[#F6F3EE] cursor-pointer"
                 required
                 multiple
               />
@@ -417,7 +415,7 @@ const Admin = () => {
 
           {imageFiles.length > 0 && (
             <div className="py-4 border-y border-[var(--border-subtle)]">
-              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent mb-2">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent mb-2">
                 Queued Assets ({imageFiles.length})
               </p>
               <ul className="space-y-1 text-xs font-mono text-ink-secondary">
@@ -433,7 +431,7 @@ const Admin = () => {
           <div>
             <label
               htmlFor="description"
-              className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+              className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
             >
               Technical Description *
             </label>
@@ -452,16 +450,16 @@ const Admin = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full min-h-[50px] bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium py-4 px-6 rounded-full transition-colors duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full min-h-[50px] bg-accent hover:bg-accent-hover text-[#F6F3EE] font-sans text-[13px] font-medium tracking-[0.01em] py-4 px-6 rounded-full transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            <Plus size={18} />
+            <Plus size={17} strokeWidth={1.5} />
             <span>{isSubmitting ? 'Publishing to Repository...' : 'Publish Case Study'}</span>
           </button>
 
           {statusFeedback && (
             <div
               role="status"
-              className={`p-4 rounded-2xl border text-sm flex items-start gap-3 ${
+              className={`p-4 rounded-2xl border font-sans text-[14px] flex items-start gap-3 ${
                 statusFeedback.type === 'error'
                   ? 'bg-red-500/10 border-red-500/40 text-red-700 dark:text-red-300'
                   : statusFeedback.type === 'success'
@@ -470,11 +468,11 @@ const Admin = () => {
               }`}
             >
               {statusFeedback.type === 'error' ? (
-                <AlertCircle size={18} className="text-red-500 shrink-0 mt-0.5" />
+                <AlertCircle size={17} strokeWidth={1.5} className="text-red-500 shrink-0 mt-0.5" />
               ) : statusFeedback.type === 'success' ? (
-                <CheckCircle2 size={18} className="text-emerald-500 shrink-0 mt-0.5" />
+                <CheckCircle2 size={17} strokeWidth={1.5} className="text-emerald-500 shrink-0 mt-0.5" />
               ) : (
-                <Info size={18} className="text-accent shrink-0 mt-0.5" />
+                <Info size={17} strokeWidth={1.5} className="text-accent shrink-0 mt-0.5" />
               )}
               <span>{statusFeedback.message}</span>
             </div>
