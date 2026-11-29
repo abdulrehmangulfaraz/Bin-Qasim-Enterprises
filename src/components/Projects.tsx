@@ -320,11 +320,10 @@ const Projects = () => {
                 key={category}
                 type="button"
                 onClick={() => handleCategorySelect(category)}
-                className={`relative shrink-0 min-h-[44px] px-4 py-2 rounded-full font-sans text-[13px] font-medium tracking-[0.01em] border transition-all duration-200 active:scale-[0.98] ${
-                  isSelected
-                    ? 'bg-accent border-accent text-[#F6F3EE]'
-                    : 'bg-canvas/55 border-[var(--border-subtle)] text-ink-secondary'
-                }`}
+                className={`relative shrink-0 min-h-[44px] px-4 py-2 rounded-full font-sans text-[13px] font-medium tracking-[0.01em] border transition-all duration-200 active:scale-[0.98] ${isSelected
+                  ? 'bg-accent border-accent text-[#F6F3EE]'
+                  : 'bg-canvas/55 border-[var(--border-subtle)] text-ink-secondary'
+                  }`}
               >
                 {category}
               </button>
@@ -469,11 +468,10 @@ const Projects = () => {
                     key={category}
                     type="button"
                     onClick={() => handleCategorySelect(category)}
-                    className={`relative px-4 py-2 rounded-full font-sans text-[13px] font-medium tracking-[0.01em] transition-all duration-200 active:scale-[0.98] border ${
-                      isSelected
-                        ? 'text-[#F6F3EE] border-accent'
-                        : 'text-ink-secondary border-[var(--border-subtle)] hover:text-ink-primary hover:border-accent/50'
-                    }`}
+                    className={`relative px-4 py-2 rounded-full font-sans text-[13px] font-medium tracking-[0.01em] transition-all duration-200 active:scale-[0.98] border ${isSelected
+                      ? 'text-[#F6F3EE] border-accent'
+                      : 'text-ink-secondary border-[var(--border-subtle)] hover:text-ink-primary hover:border-accent/50'
+                      }`}
                   >
                     {isSelected && (
                       <motion.span
