@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useState, FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, AlertCircle, ArrowRight } from 'lucide-react';
+import { useAuth } from '../context/auth-context';
+import BrandLogo from '../components/BrandLogo';
+import ThemeToggle from '../components/ThemeToggle';
 
 const Login = () => {
   const [password, setPassword] = useState('');
@@ -8,43 +11,83 @@ const Login = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
     if (login(password)) {
       navigate('/admin');
     } else {
-      setError('Incorrect password. Please try again.');
+      setError('Incorrect password. Please verify credentials and try again.');
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <div className="p-8 bg-white rounded-lg shadow-md w-96">
-        <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">Admin Login</h2>
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="password">
-              Password
+    <div className="min-h-screen bg-canvas bg-drafting-grid text-ink-secondary flex flex-col justify-between px-4 sm:px-8 py-8 transition-colors duration-500">
+      <header className="container mx-auto flex items-center justify-between gap-4">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-ink-secondary hover:text-accent transition-colors"
+        >
+          <ArrowLeft size={14} />
+          <span>Return to Site</span>
+        </Link>
+        <ThemeToggle />
+      </header>
+
+      <main className="w-full max-w-md mx-auto my-auto py-12">
+        <div className="mb-10 pb-8 border-b border-[var(--border-subtle)]">
+          <BrandLogo />
+          <span className="block font-mono text-[11px] uppercase tracking-[0.16em] text-accent mt-8 mb-2">
+            Restricted Archive
+          </span>
+          <h1 className="font-serif text-4xl sm:text-5xl font-medium text-ink-primary">
+            Studio <em className="italic font-normal text-accent">Access</em>
+          </h1>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-8">
+          <div>
+            <label
+              htmlFor="password"
+              className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+            >
+              Administrator Password
             </label>
             <input
               type="password"
               id="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors duration-200"
-              placeholder="Enter your password"
+              required
+              autoComplete="current-password"
+              className="w-full bg-transparent border-0 border-b border-[var(--border-subtle)] focus:border-accent focus:outline-none px-0 py-3.5 text-base text-ink-primary placeholder:text-ink-secondary/60 transition-colors rounded-none"
+              placeholder="Enter studio password"
             />
           </div>
-          {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
+
+          {error && (
+            <div
+              role="alert"
+              className="p-4 rounded-2xl bg-red-500/10 border border-red-500/40 text-red-700 dark:text-red-300 text-xs flex items-start gap-2.5"
+            >
+              <AlertCircle size={16} className="text-red-500 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
           <button
             type="submit"
-            className="w-full bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-lg font-medium text-lg transition-colors duration-200"
+            className="w-full inline-flex items-center justify-center gap-2.5 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium py-4 px-6 rounded-full transition-colors duration-200"
           >
-            Login
+            <span>Enter Admin Studio</span>
+            <ArrowRight size={17} />
           </button>
         </form>
-      </div>
+      </main>
+
+      <footer className="container mx-auto text-center font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
+        Bin Qasim Enterprises · Karachi
+      </footer>
     </div>
   );
 };

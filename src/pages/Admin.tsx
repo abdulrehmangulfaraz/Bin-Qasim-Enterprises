@@ -1,25 +1,31 @@
-import React, { useState } from 'react';
-import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useState, useRef, ChangeEvent, FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Octokit } from '@octokit/rest';
+import { LogOut, UploadCloud, Plus, ArrowLeft, CheckCircle2, AlertCircle, Info } from 'lucide-react';
+import { useAuth } from '../context/auth-context';
+import BrandLogo from '../components/BrandLogo';
+import ThemeToggle from '../components/ThemeToggle';
+import type { Project } from '../types/project';
 
-// Updated Project interface to accept multiple images
-interface Project {
-  id: number;
-  title: string;
-  category: string;
-  location: string;
-  value: string;
-  duration: string;
-  images: string[]; // Changed from string to string[]
-  description: string;
+interface StatusFeedback {
+  type: 'info' | 'success' | 'error';
+  message: string;
+}
+
+function decodeBase64Utf8(base64Content: string): string {
+  const normalized = base64Content.replace(/\s/g, '');
+  const binaryString = window.atob(normalized);
+  const bytes = Uint8Array.from(binaryString, (char) => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
 }
 
 const Admin = () => {
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [statusMessage, setStatusMessage] = useState('');
+  const [statusFeedback, setStatusFeedback] = useState<StatusFeedback | null>(null);
 
   const [formData, setFormData] = useState({
     title: '',
@@ -29,195 +35,451 @@ const Admin = () => {
     duration: '',
     description: '',
   });
-  // State now holds an array of files
   const [imageFiles, setImageFiles] = useState<File[]>([]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleInputChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      // Convert FileList to array and store it
       setImageFiles(Array.from(e.target.files));
     }
   };
-  
+
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (imageFiles.length === 0) {
-        setStatusMessage('Please select at least one image for the project.');
-        return;
+      setStatusFeedback({
+        type: 'error',
+        message: 'Please select at least one image for the project.',
+      });
+      return;
     }
 
     setIsSubmitting(true);
-    setStatusMessage('Starting submission...');
+    setStatusFeedback({ type: 'info', message: 'Starting repository sync...' });
 
     const octokit = new Octokit({ auth: import.meta.env.VITE_GITHUB_TOKEN });
     const owner = import.meta.env.VITE_GITHUB_OWNER;
     const repo = import.meta.env.VITE_GITHUB_REPO;
-    const branch = 'main'; 
+    const branch = 'main';
 
     try {
-        // --- Get basic repo info ---
-        setStatusMessage('Getting latest commit from GitHub...');
-        const { data: { object: { sha: latestCommitSha } } } = await octokit.rest.git.getRef({ owner, repo, ref: `heads/${branch}` });
-        const { data: { sha: baseTreeSha } } = await octokit.rest.git.getCommit({ owner, repo, commit_sha: latestCommitSha });
+      setStatusFeedback({ type: 'info', message: 'Fetching latest commit from GitHub...' });
+      const {
+        data: {
+          object: { sha: latestCommitSha },
+        },
+      } = await octokit.rest.git.getRef({ owner, repo, ref: `heads/${branch}` });
 
-        // --- Get current projects data ---
-        setStatusMessage('Fetching current project list...');
-        const { data: currentProjectsFile } = await octokit.rest.repos.getContent({ owner, repo, path: 'public/projects.json', ref: branch });
-        const projectsContent = atob((currentProjectsFile as any).content);
-        const projects: Project[] = JSON.parse(projectsContent);
-        const newProjectId = projects.length > 0 ? Math.max(...projects.map(p => p.id)) + 1 : 1;
+      const {
+        data: { sha: baseTreeSha },
+      } = await octokit.rest.git.getCommit({ owner, repo, commit_sha: latestCommitSha });
 
-        // --- Handle multiple image uploads ---
-        setStatusMessage(`Uploading ${imageFiles.length} images...`);
-        const imageUploadPromises = imageFiles.map(async (file) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            const base64Image = await new Promise<string>((resolve, reject) => {
-                reader.onload = () => resolve((reader.result as string).split(',')[1]);
-                reader.onerror = error => reject(error);
-            });
-            const imageBlob = await octokit.rest.git.createBlob({ owner, repo, content: base64Image, encoding: 'base64' });
-            return {
-                sha: imageBlob.data.sha,
-                path: `public/uploads/projects/${newProjectId}-${file.name}`,
-            };
+      setStatusFeedback({ type: 'info', message: 'Reading current public/projects.json...' });
+      const { data: currentProjectsFile } = await octokit.rest.repos.getContent({
+        owner,
+        repo,
+        path: 'public/projects.json',
+        ref: branch,
+      });
+
+      if (
+        Array.isArray(currentProjectsFile) ||
+        !('content' in currentProjectsFile) ||
+        typeof currentProjectsFile.content !== 'string'
+      ) {
+        throw new Error('Unable to read public/projects.json content from GitHub.');
+      }
+
+      const projectsContent = decodeBase64Utf8(currentProjectsFile.content);
+      const projects = JSON.parse(projectsContent) as Project[];
+      const newProjectId =
+        projects.length > 0 ? Math.max(...projects.map((p) => p.id)) + 1 : 1;
+
+      setStatusFeedback({
+        type: 'info',
+        message: `Uploading ${imageFiles.length} asset${imageFiles.length > 1 ? 's' : ''}...`,
+      });
+
+      const imageUploadPromises = imageFiles.map(async (file) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        const base64Image = await new Promise<string>((resolve, reject) => {
+          reader.onload = () => {
+            const result = reader.result;
+            if (typeof result !== 'string') {
+              reject(new Error(`Failed to encode ${file.name}`));
+              return;
+            }
+            resolve(result.split(',')[1] ?? '');
+          };
+          reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
         });
 
-        const uploadedImages = await Promise.all(imageUploadPromises);
-        const newImagePaths = uploadedImages.map(img => `/${img.path.replace('public/', '')}`);
+        const imageBlob = await octokit.rest.git.createBlob({
+          owner,
+          repo,
+          content: base64Image,
+          encoding: 'base64',
+        });
 
-        // --- Update projects.json ---
-        setStatusMessage('Updating project list...');
-        const newProject: Project = {
-            id: newProjectId,
-            ...formData,
-            images: newImagePaths,
+        return {
+          sha: imageBlob.data.sha,
+          path: `public/uploads/projects/${newProjectId}-${file.name}`,
         };
-        
-        // **MODIFIED LINE: Add the new project to the beginning of the array**
-        const updatedProjects = [newProject, ...projects];
-        
-        const updatedProjectsContent = JSON.stringify(updatedProjects, null, 2);
-        const jsonBlob = await octokit.rest.git.createBlob({ owner, repo, content: updatedProjectsContent, encoding: 'utf-8' });
+      });
 
-        // --- Create a new git tree ---
-        setStatusMessage('Preparing new commit...');
-        const newTreeEntries = uploadedImages.map(img => ({
-            path: img.path,
-            mode: '100644' as const,
-            type: 'blob' as const,
-            sha: img.sha,
-        }));
-        newTreeEntries.push({
-            path: 'public/projects.json',
-            mode: '100644',
-            type: 'blob',
-            sha: jsonBlob.data.sha,
-        });
+      const uploadedImages = await Promise.all(imageUploadPromises);
+      const newImagePaths = uploadedImages.map((img) => `/${img.path.replace('public/', '')}`);
 
-        const newTree = await octokit.rest.git.createTree({
-            owner,
-            repo,
-            base_tree: baseTreeSha,
-            tree: newTreeEntries,
-        });
+      setStatusFeedback({ type: 'info', message: 'Updating project catalog...' });
+      const newProject: Project = {
+        id: newProjectId,
+        ...formData,
+        images: newImagePaths,
+      };
 
-        // --- Create and push the commit ---
-        setStatusMessage('Creating new commit...');
-        const newCommit = await octokit.rest.git.createCommit({ owner, repo, message: `feat: add new project '${formData.title}'`, tree: newTree.data.sha, parents: [latestCommitSha] });
-        await octokit.rest.git.updateRef({ owner, repo, ref: `heads/${branch}`, sha: newCommit.data.sha });
+      const updatedProjects = [newProject, ...projects];
+      const updatedProjectsContent = JSON.stringify(updatedProjects, null, 2);
+      const jsonBlob = await octokit.rest.git.createBlob({
+        owner,
+        repo,
+        content: updatedProjectsContent,
+        encoding: 'utf-8',
+      });
 
-        setStatusMessage('Project added successfully! Your site is now redeploying.');
-        // Reset form
-        setFormData({ title: '', category: 'Residential', location: '', value: '', duration: '', description: '' });
-        setImageFiles([]);
-        (document.getElementById('image') as HTMLInputElement).value = '';
+      setStatusFeedback({ type: 'info', message: 'Preparing Git commit tree...' });
+      const newTreeEntries = uploadedImages.map((img) => ({
+        path: img.path,
+        mode: '100644' as const,
+        type: 'blob' as const,
+        sha: img.sha,
+      }));
+      newTreeEntries.push({
+        path: 'public/projects.json',
+        mode: '100644',
+        type: 'blob',
+        sha: jsonBlob.data.sha,
+      });
 
+      const newTree = await octokit.rest.git.createTree({
+        owner,
+        repo,
+        base_tree: baseTreeSha,
+        tree: newTreeEntries,
+      });
+
+      setStatusFeedback({ type: 'info', message: 'Committing and updating main branch...' });
+      const newCommit = await octokit.rest.git.createCommit({
+        owner,
+        repo,
+        message: `feat: add new project '${formData.title}'`,
+        tree: newTree.data.sha,
+        parents: [latestCommitSha],
+      });
+
+      await octokit.rest.git.updateRef({
+        owner,
+        repo,
+        ref: `heads/${branch}`,
+        sha: newCommit.data.sha,
+      });
+
+      setStatusFeedback({
+        type: 'success',
+        message: 'Project committed successfully. Your production site is redeploying.',
+      });
+      setFormData({
+        title: '',
+        category: 'Residential',
+        location: '',
+        value: '',
+        duration: '',
+        description: '',
+      });
+      setImageFiles([]);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     } catch (error) {
-        console.error('Error submitting project:', error);
-        setStatusMessage(`An error occurred: ${(error as Error).message}. Check the console for details.`);
+      console.error('Error submitting project:', error);
+      setStatusFeedback({
+        type: 'error',
+        message: `Error publishing project: ${(error as Error).message}`,
+      });
     } finally {
-        setIsSubmitting(false);
+      setIsSubmitting(false);
     }
-};
+  };
+
+  const underlineFieldClasses =
+    'w-full bg-transparent border-0 border-b border-[var(--border-subtle)] focus:border-accent focus:outline-none px-0 py-3 text-base text-ink-primary placeholder:text-ink-secondary/60 transition-colors rounded-none';
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-800">Admin Dashboard</h1>
-            <button
-              onClick={handleLogout}
-              className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200"
+    <div className="min-h-screen bg-canvas bg-drafting-grid text-ink-secondary transition-colors duration-500">
+      {/* Editorial Top Bar */}
+      <header className="sticky top-0 z-30 bg-canvas/85 backdrop-blur-md border-b border-[var(--border-subtle)]">
+        <div className="container mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-5">
+            <BrandLogo />
+            <span className="hidden sm:inline-block h-6 w-px bg-[var(--border-subtle)]" />
+            <span className="hidden sm:inline-block font-mono text-xs uppercase tracking-[0.14em] text-accent">
+              Portfolio Publisher
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--border-subtle)] hover:border-accent font-mono text-[11px] uppercase tracking-[0.1em] text-ink-primary transition-colors"
             >
-              Logout
+              <ArrowLeft size={14} className="text-accent" />
+              <span>Public Site</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 font-mono text-[11px] uppercase tracking-[0.1em] text-red-700 dark:text-red-300 transition-colors"
+            >
+              <LogOut size={14} />
+              <span>Logout</span>
             </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="container mx-auto px-4 sm:px-8 py-12 sm:py-16 max-w-4xl">
+        <div className="pb-8 mb-10 border-b border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="block font-mono text-[11px] uppercase tracking-[0.16em] text-accent mb-2">
+              Repository // Main Branch
+            </span>
+            <h1 className="font-serif text-4xl sm:text-5xl font-medium text-ink-primary">
+              Publish <em className="italic font-normal text-accent">Case Study</em>
+            </h1>
+          </div>
+          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-secondary">
+            GitHub Octokit Sync
+          </span>
         </div>
 
-        <div className="bg-white rounded-lg shadow-md p-8">
-          <h2 className="text-2xl font-semibold text-gray-700 mb-6">Add New Project</h2>
-          <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-8">
+          <div>
+            <label
+              htmlFor="title"
+              className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+            >
+              Project Title *
+            </label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              value={formData.title}
+              onChange={handleInputChange}
+              className={underlineFieldClasses}
+              placeholder="e.g., Clifton Corporate Atrium"
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
-              <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">Project Title</label>
-              <input type="text" id="title" name="title" value={formData.title} onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500" required />
+              <label
+                htmlFor="category"
+                className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+              >
+                Category *
+              </label>
+              <select
+                id="category"
+                name="category"
+                value={formData.category}
+                onChange={handleInputChange}
+                className={`${underlineFieldClasses} cursor-pointer`}
+                required
+              >
+                <option value="Residential" className="bg-canvas text-ink-primary">
+                  Residential
+                </option>
+                <option value="Commercial" className="bg-canvas text-ink-primary">
+                  Commercial
+                </option>
+                <option value="Industrial" className="bg-canvas text-ink-primary">
+                  Industrial
+                </option>
+                <option value="Renovation" className="bg-canvas text-ink-primary">
+                  Renovation
+                </option>
+              </select>
             </div>
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-                    <select id="category" name="category" value={formData.category} onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500" required>
-                        <option>Residential</option>
-                        <option>Commercial</option>
-                        <option>Industrial</option>
-                    </select>
-                </div>
-                <div>
-                    <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-2">Location</label>
-                    <input type="text" id="location" name="location" value={formData.location} onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500" required />
-                </div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label htmlFor="value" className="block text-sm font-medium text-gray-700 mb-2">Project Value</label>
-                    <input type="text" id="value" name="value" value={formData.value} onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500" required />
-                </div>
-                <div>
-                    <label htmlFor="duration" className="block text-sm font-medium text-gray-700 mb-2">Project Duration</label>
-                    <input type="text" id="duration" name="duration" value={formData.duration} onChange={handleInputChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500" required />
-                </div>
-            </div>
+
             <div>
-              <label htmlFor="image" className="block text-sm font-medium text-gray-700 mb-2">Images (Note: Only jpg/jpeg images are supported.)</label>
-              <input type="file" id="image" name="image" onChange={handleFileChange} accept="image/*" className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" required multiple />
+              <label
+                htmlFor="location"
+                className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+              >
+                Location *
+              </label>
+              <input
+                type="text"
+                id="location"
+                name="location"
+                value={formData.location}
+                onChange={handleInputChange}
+                className={underlineFieldClasses}
+                placeholder="e.g., DHA Phase 8, Karachi"
+                required
+              />
             </div>
-            {imageFiles.length > 0 && (
-                <div className="p-4 border border-gray-200 rounded-lg">
-                    <p className="text-sm font-medium text-gray-700 mb-2">Selected files:</p>
-                    <ul className="list-disc list-inside text-sm text-gray-600">
-                        {imageFiles.map(file => <li key={file.name}>{file.name}</li>)}
-                    </ul>
-                </div>
-            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
-              <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-              <textarea id="description" name="description" value={formData.description} onChange={handleInputChange} rows={4} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500" required></textarea>
+              <label
+                htmlFor="value"
+                className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+              >
+                Project Value *
+              </label>
+              <input
+                type="text"
+                id="value"
+                name="value"
+                value={formData.value}
+                onChange={handleInputChange}
+                className={underlineFieldClasses}
+                placeholder="e.g., $3.2M"
+                required
+              />
             </div>
-            <button type="submit" disabled={isSubmitting} className="w-full bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-lg font-medium text-lg transition-colors duration-200 disabled:bg-gray-400">
-              {isSubmitting ? 'Submitting...' : 'Add Project'}
-            </button>
-            {statusMessage && <p className="text-center text-gray-600 mt-4">{statusMessage}</p>}
-          </form>
-        </div>
-      </div>
+
+            <div>
+              <label
+                htmlFor="duration"
+                className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+              >
+                Project Duration *
+              </label>
+              <input
+                type="text"
+                id="duration"
+                name="duration"
+                value={formData.duration}
+                onChange={handleInputChange}
+                className={underlineFieldClasses}
+                placeholder="e.g., 16 Months"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="image"
+              className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-3"
+            >
+              Project Photography * (JPG / PNG / WebP)
+            </label>
+            <div className="p-6 rounded-2xl bg-tonal/60 border border-dashed border-[var(--border-subtle)] hover:border-accent/60 transition-colors">
+              <div className="flex items-center gap-3 mb-3 text-ink-secondary text-sm">
+                <UploadCloud size={18} className="text-accent shrink-0" />
+                <span>Select architectural photographs to upload directly to GitHub.</span>
+              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                id="image"
+                name="image"
+                onChange={handleFileChange}
+                accept="image/*"
+                className="w-full text-sm text-ink-secondary file:mr-4 file:py-2 file:px-4 file:rounded-full file:border file:border-accent/50 file:text-xs file:font-mono file:uppercase file:tracking-[0.1em] file:bg-canvas file:text-accent hover:file:bg-accent hover:file:text-[#F6F3EE] cursor-pointer"
+                required
+                multiple
+              />
+            </div>
+          </div>
+
+          {imageFiles.length > 0 && (
+            <div className="py-4 border-y border-[var(--border-subtle)]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent mb-2">
+                Queued Assets ({imageFiles.length})
+              </p>
+              <ul className="space-y-1 text-xs font-mono text-ink-secondary">
+                {imageFiles.map((file, idx) => (
+                  <li key={`${file.name}-${file.lastModified}-${idx}`}>
+                    • {file.name} ({Math.round(file.size / 1024)} KB)
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div>
+            <label
+              htmlFor="description"
+              className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-1"
+            >
+              Technical Description *
+            </label>
+            <textarea
+              id="description"
+              name="description"
+              value={formData.description}
+              onChange={handleInputChange}
+              rows={4}
+              className={underlineFieldClasses}
+              placeholder="Describe structural scope, architectural highlights, and deliverables..."
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium py-4 px-6 rounded-full transition-colors duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <Plus size={18} />
+            <span>{isSubmitting ? 'Publishing to Repository...' : 'Publish Case Study'}</span>
+          </button>
+
+          {statusFeedback && (
+            <div
+              role="status"
+              className={`p-4 rounded-2xl border text-sm flex items-start gap-3 ${
+                statusFeedback.type === 'error'
+                  ? 'bg-red-500/10 border-red-500/40 text-red-700 dark:text-red-300'
+                  : statusFeedback.type === 'success'
+                    ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 dark:text-emerald-300'
+                    : 'bg-tonal border-[var(--border-subtle)] text-ink-primary'
+              }`}
+            >
+              {statusFeedback.type === 'error' ? (
+                <AlertCircle size={18} className="text-red-500 shrink-0 mt-0.5" />
+              ) : statusFeedback.type === 'success' ? (
+                <CheckCircle2 size={18} className="text-emerald-500 shrink-0 mt-0.5" />
+              ) : (
+                <Info size={18} className="text-accent shrink-0 mt-0.5" />
+              )}
+              <span>{statusFeedback.message}</span>
+            </div>
+          )}
+        </form>
+      </main>
     </div>
   );
 };

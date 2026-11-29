@@ -1,27 +1,27 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  // darkMode has been removed.
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        brand: {
-          primary: '#0D47A1',   // Deep, professional blue
-          secondary: '#FF8F00', // Vibrant, energetic orange
+        canvas: 'rgb(var(--bg-primary-rgb) / <alpha-value>)',
+        tonal: 'rgb(var(--bg-secondary-rgb) / <alpha-value>)',
+        contrast: 'rgb(var(--bg-contrast-rgb) / <alpha-value>)',
+        ink: {
+          primary: 'rgb(var(--text-primary-rgb) / <alpha-value>)',
+          secondary: 'rgb(var(--text-secondary-rgb) / <alpha-value>)',
         },
-        background: {
-          DEFAULT: '#FFFFFF',      // Clean white background
-          alt: '#F9FAFB',         // Slightly off-white for sections
+        accent: {
+          DEFAULT: 'rgb(var(--accent-rgb) / <alpha-value>)',
+          hover: 'rgb(var(--accent-hover-rgb) / <alpha-value>)',
         },
-        text: {
-          primary: '#1F2937',      // Dark gray for headings and primary text
-          secondary: '#4B5563',   // Lighter gray for subheadings and body text
-        },
-        border: '#E5E7EB',           // Light gray for borders
+        heritage: 'rgb(var(--heritage-rgb) / <alpha-value>)',
       },
       fontFamily: {
-        sans: ['"Inter"', 'sans-serif'],
-        serif: ['"Roboto Slab"', 'serif'],
+        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
       },
     },
   },

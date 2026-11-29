@@ -1,129 +1,150 @@
-// ProjectCard.tsx
-import React, { useState } from 'react';
-import { Calendar, MapPin, DollarSign, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
-
-interface Project {
-  id: number;
-  title: string;
-  category: string;
-  location: string;
-  value: string;
-  duration: string;
-  images: string[];
-  description: string;
-}
+import { useState, MouseEvent } from 'react';
+import { motion, MotionValue, useMotionValue, useTransform } from 'framer-motion';
+import { ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
+import type { Project } from '../types/project';
 
 interface ProjectCardProps {
   project: Project;
+  index: number;
+  onSelect: (project: Project) => void;
+  scrollProgress?: MotionValue<number>;
+  className?: string;
 }
 
-const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
+const ProjectCard = ({
+  project,
+  index,
+  onSelect,
+  scrollProgress,
+  className = '',
+}: ProjectCardProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
+  const fallbackProgress = useMotionValue(0.5);
+  const imgX = useTransform(scrollProgress ?? fallbackProgress, [0, 1], ['-6%', '6%']);
 
-  const prevSlide = (e: React.MouseEvent) => {
+  const images =
+    project.images.length > 0
+      ? project.images
+      : [
+          'https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=1000',
+        ];
+
+  const prevSlide = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
-    const isFirstSlide = currentIndex === 0;
-    const newIndex = isFirstSlide ? project.images.length - 1 : currentIndex - 1;
-    setCurrentIndex(newIndex);
+    setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
   };
 
-  const nextSlide = (e: React.MouseEvent) => {
+  const nextSlide = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
-    const isLastSlide = currentIndex === project.images.length - 1;
-    const newIndex = isLastSlide ? 0 : currentIndex + 1;
-    setCurrentIndex(newIndex);
+    setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
   };
 
-  const goToSlide = (slideIndex: number, e: React.MouseEvent) => {
+  const goToSlide = (slideIndex: number, e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     setCurrentIndex(slideIndex);
   };
 
   return (
-    <div 
-      className="group bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+    <article
+      data-cursor="VIEW"
+      className={`group relative flex flex-col select-none ${className}`}
     >
-      <div className="relative overflow-hidden h-64">
-        <div
-          style={{ backgroundImage: `url(${project.images[currentIndex]})` }}
-          className="w-full h-full bg-center bg-cover duration-500 group-hover:scale-110 transition-transform"
-        ></div>
+      {/* Full-frame accessible trigger (sibling to z-20 carousel controls) */}
+      <button
+        type="button"
+        onClick={() => onSelect(project)}
+        aria-label={`Open case study for ${project.title}`}
+        className="absolute inset-0 z-10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-2xl"
+      />
 
-        {/* Overlay */}
-        <div className={`absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4`}>
-          {/* <button className="bg-white text-orange-500 px-4 py-2 rounded-lg font-medium flex items-center ml-auto transform translate-y-10 group-hover:translate-y-0 transition-transform duration-300">
-            View Project
-            <ExternalLink size={16} className="ml-2" />
-          </button> */}
+      {/* Wide Unboxed Architectural Image Frame */}
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-canvas">
+        <motion.img
+          style={scrollProgress ? { x: imgX, scale: 1.13 } : undefined}
+          src={images[currentIndex]}
+          alt={`${project.title} — ${project.category} architecture view ${currentIndex + 1}`}
+          loading="lazy"
+          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+        />
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-500"
+        />
+
+        {/* Subtle Category Tag */}
+        <div className="pointer-events-none absolute top-4 left-4 z-10">
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-canvas/90 backdrop-blur-sm font-mono text-[10px] uppercase tracking-[0.14em] text-ink-primary">
+            {project.category}
+          </span>
         </div>
 
-        {/* Navigation Arrows */}
-        {project.images.length > 1 && (
+        {/* Carousel Prev/Next Controls */}
+        {images.length > 1 && (
           <>
             <button
+              type="button"
               onClick={prevSlide}
-              className={`absolute left-2 top-1/2 transform -translate-y-1/2 bg-black/30 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${isHovered ? 'hover:bg-black/50' : ''}`}
+              aria-label={`Previous image of ${project.title}`}
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all duration-200"
             >
-              <ChevronLeft size={24} />
+              <ChevronLeft size={17} />
             </button>
             <button
+              type="button"
               onClick={nextSlide}
-              className={`absolute right-2 top-1/2 transform -translate-y-1/2 bg-black/30 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${isHovered ? 'hover:bg-black/50' : ''}`}
+              aria-label={`Next image of ${project.title}`}
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all duration-200"
             >
-              <ChevronRight size={24} />
+              <ChevronRight size={17} />
             </button>
           </>
         )}
 
-        {/* Dots Indicator */}
-        {project.images.length > 1 && (
-          <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
-            {project.images.map((_, slideIndex) => (
-              <div
+        {/* Carousel Dots */}
+        {images.length > 1 && (
+          <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/45 backdrop-blur-sm">
+            {images.map((_, slideIndex) => (
+              <button
                 key={slideIndex}
+                type="button"
                 onClick={(e) => goToSlide(slideIndex, e)}
-                className={`w-2 h-2 rounded-full cursor-pointer transition-all duration-300 ${
-                  slideIndex === currentIndex ? 'bg-white' : 'bg-white/50'
+                aria-label={`View image ${slideIndex + 1} of ${project.title}`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  slideIndex === currentIndex
+                    ? 'w-5 bg-[#F6F3EE]'
+                    : 'w-1.5 bg-[#F6F3EE]/50 hover:bg-[#F6F3EE]/85'
                 }`}
               />
             ))}
           </div>
         )}
+      </div>
 
-        {/* Category Badge */}
-        <div className="absolute top-4 left-4">
-          <span className="bg-gradient-to-r from-orange-500 to-orange-600 text-white px-3 py-1 rounded-full text-sm font-medium shadow-md">
-            {project.category}
+      {/* Unboxed Editorial Caption Underneath */}
+      <div className="pointer-events-none pt-5">
+        <div className="flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary mb-2">
+          <span>
+            {String(index + 1).padStart(2, '0')} · {project.location}
           </span>
-        </div>
-      </div>
-      
-      <div className="p-6">
-        <h3 className="text-xl font-bold text-gray-800 mb-3 group-hover:text-orange-500 transition-colors duration-300 line-clamp-1">
-          {project.title}
-        </h3>
-        <p className="text-gray-600 mb-4 text-sm leading-relaxed line-clamp-2">{project.description}</p>
-        
-        <div className="space-y-3 mb-4">
-          <div className="flex items-center text-sm text-gray-600">
-            <MapPin size={16} className="mr-2 text-orange-500 flex-shrink-0" />
-            <span className="truncate">{project.location}</span>
-          </div>
-          {/* <div className="flex items-center text-sm text-gray-600">
-            <DollarSign size={16} className="mr-2 text-orange-500 flex-shrink-0" />
-            <span>{project.value}</span>
-          </div> */}
-          <div className="flex items-center text-sm text-gray-600">
-            <Calendar size={16} className="mr-2 text-orange-500 flex-shrink-0" />
-            <span>{project.duration}</span>
-          </div>
+          <span className="text-accent shrink-0">{project.duration}</span>
         </div>
 
+        <div className="flex items-baseline justify-between gap-4 border-b border-[var(--border-subtle)] pb-3">
+          <h3 className="font-serif text-2xl sm:text-3xl font-medium text-ink-primary group-hover:text-accent transition-colors line-clamp-1">
+            {project.title}
+          </h3>
+          <ArrowUpRight
+            size={18}
+            className="text-accent shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          />
+        </div>
+
+        <p className="text-sm text-ink-secondary leading-relaxed line-clamp-2 mt-3">
+          {project.description}
+        </p>
       </div>
-    </div>
+    </article>
   );
 };
 

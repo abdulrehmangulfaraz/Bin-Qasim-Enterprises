@@ -1,176 +1,247 @@
-// Header.tsx
-import React, { useState, useEffect } from 'react';
-import { Menu, X, Phone, Briefcase } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { Menu, X, Phone, ArrowUpRight } from 'lucide-react';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
+import BrandLogo from './BrandLogo';
+import ThemeToggle from './ThemeToggle';
+import { getLenis, scrollToSection } from '../lib/scroll';
+
+const NAV_LINKS = [
+  { name: 'Home', id: 'home' },
+  { name: 'About', id: 'about' },
+  { name: 'Services', id: 'services' },
+  { name: 'Projects', id: 'projects' },
+  { name: 'Testimonials', id: 'testimonials' },
+  { name: 'Contact', id: 'contact' },
+] as const;
 
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeLink, setActiveLink] = useState('home');
 
+  const { scrollYProgress } = useScroll();
+  const readingScaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY;
-      setIsScrolled(scrollY > 50);
+      setIsScrolled(scrollY > 36);
 
-      const sections = ['home', 'about', 'services', 'projects', 'testimonials', 'contact'];
       let currentSection = 'home';
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element && element.offsetTop <= scrollY + 100) {
-          currentSection = section;
+      for (const link of NAV_LINKS) {
+        const element = document.getElementById(link.id);
+        if (element && element.offsetTop <= scrollY + 150) {
+          currentSection = link.id;
         }
       }
       setActiveLink(currentSection);
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+  useEffect(() => {
+    const lenis = getLenis();
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+      lenis?.stop();
+    } else {
+      document.body.style.overflow = '';
+      lenis?.start();
     }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && isOpen) {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      lenis?.start();
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  const handleNavClick = (sectionId: string) => {
     setIsOpen(false);
-  };
-
-  const navLinks = [
-    { name: 'Home', id: 'home' },
-    { name: 'About', id: 'about' },
-    { name: 'Services', id: 'services' },
-    { name: 'Projects', id: 'projects' },
-    { name: 'Testimonials', id: 'testimonials' },
-    { name: 'Contact', id: 'contact' },
-  ];
-
-  const headerVariants = {
-    initial: { y: -100, opacity: 0 },
-    animate: { y: 0, opacity: 1 },
-    transition: { type: 'spring', stiffness: 100, damping: 20 },
-  };
-
-  const mobileMenuVariants = {
-    closed: { opacity: 0, y: -20 },
-    open: { opacity: 1, y: 0 },
+    window.setTimeout(() => {
+      scrollToSection(sectionId);
+    }, 30);
   };
 
   return (
-    <motion.header
-      variants={headerVariants}
-      initial="initial"
-      animate="animate"
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-white/90 backdrop-blur-lg shadow-xl py-2' : 'bg-transparent py-4'
-      }`}
-    >
-      <div className="container mx-auto px-4">
-        <div className="flex justify-between items-center">
-          <div onClick={() => scrollToSection('home')} className="cursor-pointer flex items-center group">
-            <img src="/logo1.png" alt="Bin Qasim Enterprises Logo" className="h-16 w-auto" />
-            <div className={`hidden md:flex flex-col ml-2 transition-colors duration-300 ${isScrolled ? 'text-gray-800' : 'text-white'}`}>
-              <span className="font-extrabold text-xl leading-tight group-hover:text-orange-500 transition-colors duration-300">Bin Qasim</span>
-              <span className="text-xs tracking-widest group-hover:text-orange-500 transition-colors duration-300">Enterprises</span>
-            </div>
-          </div>
+    <>
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          isScrolled
+            ? 'bg-canvas/85 backdrop-blur-md border-b border-[var(--border-subtle)] py-3'
+            : 'bg-transparent py-5'
+        }`}
+      >
+        <div className="container mx-auto px-4 sm:px-8 flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => handleNavClick('home')}
+            aria-label="Bin Qasim Enterprises — Back to top"
+            className="text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
+          >
+            <BrandLogo />
+          </button>
 
-          <nav className="hidden lg:flex items-center space-x-2">
-            {navLinks.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                className={`relative font-medium transition-colors duration-300 px-4 py-2 rounded-lg ${
-                  isScrolled ? 'text-gray-700 hover:text-orange-600' : 'text-white hover:text-orange-300'
-                }`}
-              >
-                {activeLink === item.id && (
-                  <motion.span
-                    layoutId="activePill"
-                    className="absolute inset-0 bg-orange-500 rounded-lg"
-                    style={{ zIndex: -1 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+          {/* Editorial Navigation */}
+          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-7">
+            {NAV_LINKS.map((item) => {
+              const isActive = activeLink === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavClick(item.id)}
+                  className={`group relative py-1.5 text-sm font-medium transition-colors duration-200 ${
+                    isActive
+                      ? 'text-ink-primary'
+                      : 'text-ink-secondary hover:text-ink-primary'
+                  }`}
+                >
+                  <span>{item.name}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`absolute left-0 right-0 bottom-0 h-px bg-accent origin-left transition-transform duration-300 ${
+                      isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                    }`}
                   />
-                )}
-                <span className={`relative z-10 ${activeLink === item.id ? 'text-white' : ''}`}>{item.name}</span>
-              </button>
-            ))}
+                </button>
+              );
+            })}
           </nav>
 
-          <div className="hidden lg:flex items-center space-x-6">
-            <a href="tel:+923001234567" className={`flex items-center transition-colors duration-300 hover:text-orange-500 ${isScrolled ? 'text-gray-700' : 'text-white'}`}>
-              <Phone size={18} className="mr-2" />
-              <span className="text-sm font-medium">+92 321 4853051</span>
-            </a>
-            <motion.button
-              onClick={() => scrollToSection('contact')}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-lg font-semibold transition-all duration-300 shadow-md hover:shadow-lg"
+          {/* Desktop Actions */}
+          <div className="hidden lg:flex items-center gap-4">
+            <a
+              href="tel:+923214853051"
+              className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-secondary hover:text-accent transition-colors"
             >
-              Get a Quote
-            </motion.button>
+              <Phone size={13} className="text-accent" />
+              <span>+92 321 4853051</span>
+            </a>
+
+            <ThemeToggle />
+
+            <button
+              type="button"
+              onClick={() => handleNavClick('contact')}
+              className="inline-flex items-center gap-1.5 bg-accent hover:bg-accent-hover text-[#F6F3EE] text-sm font-medium px-5 py-2.5 rounded-full transition-colors duration-200"
+            >
+              <span>Get a Quote</span>
+              <ArrowUpRight size={15} />
+            </button>
           </div>
 
-          <div className="lg:hidden">
+          {/* Mobile Actions */}
+          <div className="lg:hidden flex items-center gap-2.5">
+            <ThemeToggle />
             <button
-              onClick={() => setIsOpen(!isOpen)}
-              className={`p-2 rounded-lg transition-colors duration-300 ${
-                isScrolled ? 'text-gray-800' : 'text-white'
-              }`}
+              type="button"
+              onClick={() => setIsOpen((prev) => !prev)}
+              aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isOpen}
+              className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-[var(--border-subtle)] bg-tonal/80 text-ink-primary hover:border-accent/60 transition-colors"
             >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={isOpen ? 'x' : 'menu'}
-                  initial={{ rotate: isOpen ? -90 : 90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: isOpen ? -90 : 90, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  {isOpen ? <X size={24} /> : <Menu size={24} />}
-                </motion.div>
-              </AnimatePresence>
+              {isOpen ? <X size={19} /> : <Menu size={19} />}
             </button>
           </div>
         </div>
-      </div>
 
+        {/* 2px Smooth Architectural Reading Progress Line */}
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: readingScaleX }}
+          className="absolute bottom-0 left-0 right-0 h-[2px] bg-accent origin-left pointer-events-none"
+        />
+      </header>
+
+      {/* Full-Screen Sculptural Mobile Menu Drawer */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            variants={mobileMenuVariants}
-            initial="closed"
-            animate="open"
-            exit="closed"
-            className="lg:hidden bg-white shadow-xl"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 z-40 lg:hidden bg-canvas bg-drafting-grid flex flex-col justify-between pt-28 pb-10 px-6 overflow-y-auto"
           >
-            <nav className="container mx-auto px-4 py-4 flex flex-col space-y-2">
-              {navLinks.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className={`font-medium py-3 px-4 rounded-lg text-left transition-colors duration-200 ${
-                    activeLink === item.id ? 'bg-orange-500 text-white' : 'text-gray-700 hover:bg-gray-100'
-                  }`}
-                >
-                  {item.name}
-                </button>
-              ))}
-              <div className="pt-4 border-t border-gray-200 mt-2">
-                <motion.button
-                  onClick={() => scrollToSection('contact')}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full bg-orange-500 text-white px-6 py-3 rounded-lg font-semibold transition-colors duration-200 shadow-md flex items-center justify-center"
-                >
-                  <Briefcase size={18} className="mr-2"/> Get a Quote
-                </motion.button>
-              </div>
+            <nav aria-label="Mobile Navigation" className="flex flex-col">
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent mb-5">
+                Directory
+              </span>
+
+              {NAV_LINKS.map((item, idx) => {
+                const isActive = activeLink === item.id;
+                return (
+                  <motion.button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNavClick(item.id)}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      delay: 0.05 * idx,
+                      duration: 0.4,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="group flex items-baseline justify-between py-4 border-b border-[var(--border-subtle)] text-left"
+                  >
+                    <span
+                      className={`font-serif text-4xl sm:text-5xl font-medium transition-colors ${
+                        isActive
+                          ? 'italic text-accent'
+                          : 'text-ink-primary group-hover:text-accent'
+                      }`}
+                    >
+                      {item.name}
+                    </span>
+                    <span className="font-mono text-xs text-ink-secondary">
+                      0{idx + 1}
+                    </span>
+                  </motion.button>
+                );
+              })}
             </nav>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.35 }}
+              className="mt-8 pt-6 flex flex-col gap-3"
+            >
+              <a
+                href="tel:+923214853051"
+                className="inline-flex items-center justify-center gap-2 font-mono text-xs text-ink-primary py-3 rounded-full border border-[var(--border-subtle)]"
+              >
+                <Phone size={14} className="text-accent" />
+                <span>+92 321 4853051</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => handleNavClick('contact')}
+                className="w-full inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium py-3.5 rounded-full transition-colors"
+              >
+                <span>Request Consultation</span>
+                <ArrowUpRight size={17} />
+              </button>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </>
   );
 };
 

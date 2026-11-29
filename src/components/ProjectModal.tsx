@@ -1,0 +1,253 @@
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { X, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import type { Project } from '../types/project';
+import { getLenis, scrollToSection } from '../lib/scroll';
+
+interface ProjectModalProps {
+  project: Project | null;
+  onClose: () => void;
+}
+
+const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
+  const [imageIndex, setImageIndex] = useState(0);
+  const imageCount = project ? Math.max(project.images.length, 1) : 1;
+
+  useEffect(() => {
+    setImageIndex(0);
+  }, [project?.id]);
+
+  useEffect(() => {
+    const lenis = getLenis();
+    if (!project) return;
+
+    document.body.style.overflow = 'hidden';
+    lenis?.stop();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      } else if (event.key === 'ArrowLeft' && imageCount > 1) {
+        setImageIndex((prev) => (prev === 0 ? imageCount - 1 : prev - 1));
+      } else if (event.key === 'ArrowRight' && imageCount > 1) {
+        setImageIndex((prev) => (prev === imageCount - 1 ? 0 : prev + 1));
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      lenis?.start();
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [project, imageCount, onClose]);
+
+  const handleCommission = () => {
+    onClose();
+    window.setTimeout(() => {
+      scrollToSection('contact');
+    }, 220);
+  };
+
+  return (
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          onClick={onClose}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="case-study-title"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6 bg-black/60 backdrop-blur-md"
+        >
+          <motion.div
+            initial={{ y: 40, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 24, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 280, damping: 30 }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-5xl max-h-[94vh] overflow-y-auto bg-canvas text-ink-secondary rounded-t-[2rem] sm:rounded-3xl border border-[var(--border-subtle)] shadow-2xl"
+          >
+            {/* Sticky Editorial Header */}
+            <div className="sticky top-0 z-20 flex items-center justify-between gap-4 px-6 sm:px-10 py-5 bg-canvas/90 backdrop-blur-md border-b border-[var(--border-subtle)]">
+              <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em]">
+                <span className="text-accent">
+                  Case Study // {String(project.id).padStart(2, '0')}
+                </span>
+                <span className="text-ink-secondary hidden sm:inline">
+                  — {project.category}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close case study"
+                className="w-10 h-10 rounded-full border border-[var(--border-subtle)] text-ink-primary hover:border-accent hover:text-accent flex items-center justify-center transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="px-6 sm:px-10 py-8 sm:py-10">
+              {/* Large Multi-Image Gallery */}
+              {(() => {
+                const images =
+                  project.images.length > 0
+                    ? project.images
+                    : [
+                        'https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=1200',
+                      ];
+                const safeIndex = imageIndex % images.length;
+
+                return (
+                  <div>
+                    <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden bg-tonal">
+                      <img
+                        src={images[safeIndex]}
+                        alt={`${project.title} — gallery view ${safeIndex + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+
+                      {images.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setImageIndex((prev) =>
+                                prev === 0 ? images.length - 1 : prev - 1
+                              )
+                            }
+                            aria-label="Previous gallery image"
+                            className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center transition-colors"
+                          >
+                            <ChevronLeft size={19} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setImageIndex((prev) =>
+                                prev === images.length - 1 ? 0 : prev + 1
+                              )
+                            }
+                            aria-label="Next gallery image"
+                            className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-canvas/85 backdrop-blur-sm text-ink-primary hover:bg-accent hover:text-[#F6F3EE] flex items-center justify-center transition-colors"
+                          >
+                            <ChevronRight size={19} />
+                          </button>
+                        </>
+                      )}
+
+                      <span className="absolute bottom-4 right-4 px-3 py-1 rounded-full bg-canvas/85 backdrop-blur-sm font-mono text-[11px] text-ink-primary">
+                        {safeIndex + 1} / {images.length}
+                      </span>
+                    </div>
+
+                    {images.length > 1 && (
+                      <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
+                        {images.map((imgUrl, idx) => (
+                          <button
+                            key={`${imgUrl}-${idx}`}
+                            type="button"
+                            onClick={() => setImageIndex(idx)}
+                            aria-label={`Select thumbnail ${idx + 1}`}
+                            className={`relative w-24 h-16 rounded-xl overflow-hidden shrink-0 transition-all ${
+                              idx === safeIndex
+                                ? 'ring-2 ring-accent opacity-100'
+                                : 'opacity-55 hover:opacity-100'
+                            }`}
+                          >
+                            <img
+                              src={imgUrl}
+                              alt={`${project.title} thumbnail ${idx + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              {/* Editorial Narrative & Metadata */}
+              <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
+                <div className="lg:col-span-7">
+                  <h2
+                    id="case-study-title"
+                    className="font-serif text-3xl sm:text-5xl font-medium text-ink-primary leading-[1.05] mb-5"
+                  >
+                    {project.title}
+                  </h2>
+                  <p className="text-base sm:text-lg text-ink-secondary leading-relaxed">
+                    {project.description}
+                  </p>
+                </div>
+
+                <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] pt-6 lg:pt-0 lg:pl-8">
+                  <div className="divide-y divide-[var(--border-subtle)]">
+                    <div className="py-3 flex items-baseline justify-between gap-4">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
+                        Discipline
+                      </span>
+                      <span className="font-serif text-xl text-ink-primary">
+                        {project.category}
+                      </span>
+                    </div>
+
+                    <div className="py-3 flex items-baseline justify-between gap-4">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
+                        Location
+                      </span>
+                      <span className="font-serif text-xl text-ink-primary text-right">
+                        {project.location}
+                      </span>
+                    </div>
+
+                    <div className="py-3 flex items-baseline justify-between gap-4">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
+                        Project Value
+                      </span>
+                      <span className="font-serif italic text-2xl text-accent">
+                        {project.value}
+                      </span>
+                    </div>
+
+                    <div className="py-3 flex items-baseline justify-between gap-4">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
+                        Duration
+                      </span>
+                      <span className="font-serif text-xl text-ink-primary">
+                        {project.duration}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Commission CTA */}
+              <div className="mt-10 pt-8 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <span className="font-mono text-xs uppercase tracking-[0.12em] text-ink-secondary">
+                  Interested in a comparable scope?
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCommission}
+                  className="inline-flex items-center justify-center gap-2.5 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium px-7 py-3.5 rounded-full transition-colors"
+                >
+                  <span>Commission a Similar Project</span>
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+export default ProjectModal;

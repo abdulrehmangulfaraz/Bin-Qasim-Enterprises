@@ -4,14 +4,80 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/logo1.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bin Qasim Enterprises Construction Company Website</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#F6F3EE" />
+    <title>Bin Qasim Enterprises — Architectural &amp; Civil Construction | Karachi</title>
+    <meta
+      name="description"
+      content="Bin Qasim Enterprises crafts enduring residential, commercial, industrial, and renovation architecture across Karachi and Pakistan since 2010."
+    />
+
+    <!-- Prevent theme flash: Light Mode default unless user explicitly stored 'dark' -->
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('bqe-theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Bin Qasim Enterprises — Architectural & Civil Construction | Karachi" />
+    <meta
+      property="og:description"
+      content="Sculptural residential, commercial, industrial, and turnkey renovation architecture engineered in Karachi since 2010."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_PK" />
+    <meta property="og:site_name" content="Bin Qasim Enterprises" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Bin Qasim Enterprises — Architectural & Civil Construction" />
+    <meta
+      name="twitter:description"
+      content="Sculptural residential, commercial, industrial, and turnkey renovation architecture engineered in Karachi since 2010."
+    />
+
+    <!-- Fonts: Cormorant Garamond, Plus Jakarta Sans, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ConstructionCompany",
+        "name": "Bin Qasim Enterprises",
+        "description": "Architectural, civil, residential, commercial, industrial, and renovation construction company in Karachi, Pakistan.",
+        "foundingDate": "2010",
+        "telephone": "+92-321-4853051",
+        "email": "binqasim.enterprises.pk@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "House # 998, 1st floor, Allah Wala Town, near Sufaid Masjid, Korangi Crossing",
+          "addressLocality": "Karachi",
+          "addressRegion": "Sindh",
+          "addressCountry": "PK"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 24.84,
+          "longitude": 67.1492
+        },
+        "areaServed": "Pakistan"
+      }
+    </script>
   </head>
-  <body>
+  <body class="bg-[#F6F3EE] text-[#454B54] dark:bg-[#0C0E12] dark:text-[#9CA3AF]">
     <div id="root"></div>
 
+    <!-- Hidden Netlify Form Definition -->
     <form name="contact" netlify netlify-honeypot="bot-field" hidden>
       <input type="text" name="name" />
       <input type="email" name="email" />
@@ -21,11 +87,12 @@
         <option value="commercial">Commercial Construction</option>
         <option value="industrial">Industrial Projects</option>
         <option value="renovation">Renovation Services</option>
+        <option value="project-management">Project Management</option>
         <option value="consulting">Construction Consulting</option>
       </select>
       <textarea name="message"></textarea>
     </form>
-    
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

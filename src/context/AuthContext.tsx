@@ -1,15 +1,10 @@
-import React, { createContext, useState, useContext, ReactNode } from 'react';
-
-interface AuthContextType {
-  isAuthenticated: boolean;
-  login: (password: string) => boolean;
-  logout: () => void;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { useState, ReactNode } from 'react';
+import { AuthContext } from './auth-context';
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(!!sessionStorage.getItem('isAuthenticated'));
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(
+    !!sessionStorage.getItem('isAuthenticated')
+  );
 
   const login = (password: string) => {
     const correctPassword = import.meta.env.VITE_ADMIN_PASSWORD;
@@ -31,12 +26,4 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       {children}
     </AuthContext.Provider>
   );
-};
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
 };

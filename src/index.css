@@ -2,14 +2,135 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-primary: #f6f3ee;
+  --bg-primary-rgb: 246 243 238;
+  --bg-secondary: #eae4da;
+  --bg-secondary-rgb: 234 228 218;
+  --bg-contrast: #14191f;
+  --bg-contrast-rgb: 20 25 31;
+  --text-primary: #15181c;
+  --text-primary-rgb: 21 24 28;
+  --text-secondary: #454b54;
+  --text-secondary-rgb: 69 75 84;
+  --accent: #b85d27;
+  --accent-rgb: 184 93 39;
+  --accent-hover: #9e4d1e;
+  --accent-hover-rgb: 158 77 30;
+  --heritage: #1e3a3a;
+  --heritage-rgb: 30 58 58;
+  --border-subtle: rgba(21, 24, 28, 0.14);
+  --drafting-line: rgba(21, 24, 28, 0.035);
+  color-scheme: light;
+}
+
+.dark {
+  --bg-primary: #0c0e12;
+  --bg-primary-rgb: 12 14 18;
+  --bg-secondary: #14181f;
+  --bg-secondary-rgb: 20 24 31;
+  --bg-contrast: #14191f;
+  --bg-contrast-rgb: 20 25 31;
+  --text-primary: #f3efe8;
+  --text-primary-rgb: 243 239 232;
+  --text-secondary: #9ca3af;
+  --text-secondary-rgb: 156 163 175;
+  --accent: #df7a3b;
+  --accent-rgb: 223 122 59;
+  --accent-hover: #f29356;
+  --accent-hover-rgb: 242 147 86;
+  --heritage: #7fb3b3;
+  --heritage-rgb: 127 179 179;
+  --border-subtle: rgba(243, 239, 232, 0.11);
+  --drafting-line: rgba(243, 239, 232, 0.035);
+  color-scheme: dark;
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: clip;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) var(--bg-primary);
   }
+
   body {
-    @apply bg-background text-text-secondary font-sans;
+    background-color: var(--bg-primary);
+    color: var(--text-secondary);
+    overflow-x: clip;
+    @apply font-sans antialiased transition-colors duration-500;
   }
-  h1, h2, h3, h4, h5, h6 {
-    @apply text-text-primary;
+
+  #root {
+    overflow-x: clip;
   }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--text-primary);
+    @apply font-serif;
+  }
+
+  ::selection {
+    background-color: rgba(var(--accent-rgb), 0.22);
+    color: var(--text-primary);
+  }
+}
+
+@layer utilities {
+  .bg-drafting-grid {
+    background-image:
+      linear-gradient(to right, var(--drafting-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--drafting-line) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+}
+
+/* Marquee Animation for Editorial Certifications Strip */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.group\/marquee:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+/* Theme-Aware Architectural Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--text-secondary-rgb), 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
 }

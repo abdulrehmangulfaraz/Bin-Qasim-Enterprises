@@ -1,170 +1,125 @@
-// Hero.tsx
-import React from 'react';
-import { motion, Variants } from 'framer-motion';
-import { ArrowRight, Award, Users, Calendar, Play } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
+import ArchitecturalCanvas from './ArchitecturalCanvas';
+import CurvedDivider from './CurvedDivider';
+import { MaskedReveal } from './EditorialMotion';
+import { scrollToSection } from '../lib/scroll';
 
 const Hero = () => {
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const containerVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.3,
-      },
-    },
-  };
-
-  const itemVariants: Variants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.8,
-        ease: 'easeOut',
-      },
-    },
-  };
+  const yearsOfCraft = new Date().getFullYear() - 2010;
 
   return (
     <section
       id="home"
-      className="relative min-h-screen flex items-center justify-center pt-20 text-center text-white overflow-hidden"
+      className="relative min-h-screen flex flex-col justify-between bg-canvas bg-drafting-grid pt-28 sm:pt-32 overflow-hidden"
     >
-      {/* Background Image with Gradient Overlay */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{
-          backgroundImage:
-            'url(https://images.pexels.com/photos/1216589/pexels-photo-1216589.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1280&fit=crop)',
-        }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-900/90 via-blue-900/80 to-gray-800/90"></div>
+      {/* Unboxed 3D Pavilion Filling the Right Hemisphere / Background */}
+      <div className="lg:absolute lg:inset-y-0 lg:right-0 lg:w-[58%] w-full h-[320px] sm:h-[400px] lg:h-full order-2 lg:order-none pointer-events-none lg:pointer-events-auto">
+        <ArchitecturalCanvas />
+        {/* Soft gradient veil toward left edge on desktop for crisp editorial legibility */}
+        <div
+          aria-hidden="true"
+          className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-44 bg-gradient-to-r from-canvas via-canvas/75 to-transparent"
+        />
       </div>
 
-      {/* Animated Elements */}
-      <div className="absolute top-1/4 left-10 animate-float">
-        <div className="w-6 h-6 bg-orange-500 rounded-full opacity-70"></div>
-      </div>
-      <div className="absolute bottom-1/3 right-16 animate-float" style={{ animationDelay: '1s' }}>
-        <div className="w-10 h-10 border-4 border-orange-500 rounded-full opacity-50"></div>
-      </div>
-      <div className="absolute top-1/3 right-1/4 animate-pulse">
-        <div className="w-8 h-8 bg-blue-500 rounded-lg opacity-40"></div>
-      </div>
+      {/* Main Monumental Copy Stage (animates immediately on mount) */}
+      <div className="container mx-auto px-4 sm:px-8 relative z-10 flex-1 flex items-center py-6 sm:py-12">
+        <div className="max-w-3xl">
+          <MaskedReveal immediate>
+            <p className="font-mono text-xs tracking-[0.14em] uppercase text-ink-secondary mb-6 flex items-center gap-3">
+              <span className="inline-block w-8 h-px bg-accent" aria-hidden="true" />
+              <span>Est. 2010 · Karachi, Pakistan</span>
+            </p>
+          </MaskedReveal>
 
-      {/* Content */}
-      <motion.div
-        className="relative z-10 container mx-auto px-4"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        <div className="max-w-4xl mx-auto">
-          {/* Badge */}
+          <MaskedReveal delay={0.08} immediate>
+            <h1 className="font-serif text-5xl sm:text-7xl lg:text-[5.5rem] font-medium leading-[0.95] tracking-[-0.025em] text-ink-primary mb-7">
+              Constructing{' '}
+              <em className="italic font-normal text-accent block sm:inline">
+                Timeless
+              </em>{' '}
+              Architecture
+            </h1>
+          </MaskedReveal>
+
+          <MaskedReveal delay={0.16} immediate>
+            <p className="text-base sm:text-lg text-ink-secondary max-w-xl leading-relaxed mb-9">
+              Bin Qasim Enterprises crafts enduring residential estates, commercial towers,
+              and industrial landmarks across Pakistan—uniting proportion, tested materials,
+              and disciplined civil engineering.
+            </p>
+          </MaskedReveal>
+
           <motion.div
-            className="inline-flex items-center bg-white/10 backdrop-blur-md text-white px-5 py-2 rounded-full text-sm font-semibold shadow-lg mb-6 tracking-wide border border-white/20 hover:scale-105 transition-transform duration-300"
-            variants={itemVariants}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-wrap items-center gap-6"
           >
-            <Award size={16} className="mr-2" />
-            Building Excellence Since 2010
-          </motion.div>
-
-          {/* Heading */}
-          <motion.h1
-            className="text-4xl md:text-7xl font-extrabold mb-6 leading-tight"
-            variants={itemVariants}
-          >
-            <span className="text-white">Constructing Your</span>{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600 animate-pulse">
-              Dream Projects
-            </span>
-          </motion.h1>
-
-          {/* Subheading */}
-          <motion.p
-            className="text-xl text-gray-200 mb-8 max-w-2xl mx-auto leading-relaxed"
-            variants={itemVariants}
-          >
-            Bin Qasim Enterprises delivers exceptional construction services
-            with unmatched quality, innovation, and reliability. We bring your
-            vision to life.
-          </motion.p>
-
-          {/* CTA Buttons */}
-          <motion.div
-            className="flex flex-col sm:flex-row gap-4 justify-center mb-12"
-            variants={itemVariants}
-          >
-            <motion.button
+            <button
+              type="button"
               onClick={() => scrollToSection('contact')}
-              className="group relative bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-300 flex items-center justify-center transform hover:scale-105 shadow-lg hover:shadow-xl overflow-hidden"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              className="group inline-flex items-center gap-2.5 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium px-7 py-4 rounded-full transition-colors duration-200"
             >
-              <span className="relative z-10 flex items-center">
-                Get Free Quote
-                <ArrowRight
-                  className="ml-2 group-hover:translate-x-1 transition-transform duration-200"
-                  size={20}
-                />
-              </span>
-              <div className="absolute inset-0 bg-gradient-to-r from-orange-600 to-orange-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            </motion.button>
-            
-            <motion.button
+              <span>Commission a Project</span>
+              <ArrowRight
+                size={17}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
+            </button>
+
+            <button
+              type="button"
               onClick={() => scrollToSection('projects')}
-              className="group relative bg-transparent border-2 border-white text-white hover:text-gray-900 px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-300 shadow-md overflow-hidden"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              data-cursor="EXPLORE"
+              className="group inline-flex items-center gap-2.5 py-2 text-ink-primary font-medium border-b border-[var(--border-subtle)] hover:border-accent transition-colors"
             >
-              <span className="relative z-10 flex items-center">
-                <Play size={18} className="mr-2" />
-                View Our Work
+              <span>Explore Built Works</span>
+              <ArrowRight
+                size={16}
+                className="text-accent transition-transform duration-300 group-hover:translate-x-1"
+              />
+            </button>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Unboxed Architectural Heritage Bar */}
+      <div className="relative z-10 mt-6">
+        <div className="container mx-auto px-4 sm:px-8">
+          <div className="border-t border-[var(--border-subtle)] py-6 grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div>
+              <span className="block font-serif text-3xl sm:text-4xl font-medium text-ink-primary">
+                {yearsOfCraft}+ Years
               </span>
-              <div className="absolute inset-0 bg-white transform origin-bottom scale-y-0 group-hover:scale-y-100 transition-transform duration-300"></div>
-            </motion.button>
-          </motion.div>
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
+                Years of Craft &amp; Delivery
+              </span>
+            </div>
 
-          {/* Stats Section */}
-          <motion.div
-            className="grid grid-cols-1 md:grid-cols-3 gap-6"
-            variants={containerVariants}
-          >
-            {[
-              { icon: Award, value: '20+', label: 'Projects Completed' },
-              { icon: Users, value: '20+', label: 'Happy Clients' },
-              { icon: Calendar, value: '12+', label: 'Years Experience' },
-            ].map((stat, index) => (
-              <motion.div
-                key={index}
-                className="bg-white/10 backdrop-blur-md rounded-2xl p-6 hover:bg-white/20 transition-all duration-300 shadow-md hover:shadow-xl transform hover:-translate-y-1"
-                variants={itemVariants}
-              >
-                <stat.icon
-                  className="mx-auto text-orange-400 mb-3"
-                  size={36}
-                />
-                <div className="text-3xl font-bold mb-1 text-white">{stat.value}</div>
-                <div className="text-gray-200 text-sm">{stat.label}</div>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </motion.div>
+            <div>
+              <span className="block font-serif text-3xl sm:text-4xl font-medium text-ink-primary">
+                150+ Landmarks
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
+                Residential, Commercial &amp; Industrial
+              </span>
+            </div>
 
-      {/* Scroll Indicator */}
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-        <div className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center">
-          <div className="w-1 h-3 bg-white/70 rounded-full mt-2"></div>
+            <div className="sm:text-right">
+              <span className="block font-serif text-2xl sm:text-3xl font-medium text-ink-primary">
+                Karachi, Pakistan
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
+                24.83° N, 67.15° E
+              </span>
+            </div>
+          </div>
         </div>
+
+        {/* Sweeping Parabolic Transition into About (Sandstone Tonal) */}
+        <CurvedDivider variant="parabolic" fillClassName="fill-tonal" />
       </div>
     </section>
   );

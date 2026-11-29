@@ -1,100 +1,69 @@
-import React from 'react';
-import {
-  Phone,
-  Mail,
-  MapPin,
-  Facebook,
-  Linkedin,
-  Twitter,
-  Instagram,
-  ArrowUp,
-} from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
+import { motion } from 'framer-motion';
+import BrandLogo from './BrandLogo';
+import { scrollToSection, scrollToTop } from '../lib/scroll';
+
+const QUICK_LINKS = [
+  { name: 'Home', id: 'home' },
+  { name: 'About', id: 'about' },
+  { name: 'Services', id: 'services' },
+  { name: 'Projects', id: 'projects' },
+  { name: 'Testimonials', id: 'testimonials' },
+  { name: 'Contact', id: 'contact' },
+];
+
+const DISCIPLINES = [
+  'Residential Construction',
+  'Commercial Construction',
+  'Industrial Projects',
+  'Renovation Services',
+  'Project Management',
+  'Construction Consulting',
+];
 
 const Footer = () => {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const quickLinks = [
-    { name: 'Home', id: 'home' },
-    { name: 'About Us', id: 'about' },
-    { name: 'Services', id: 'services' },
-    { name: 'Projects', id: 'projects' },
-    { name: 'Contact', id: 'contact' },
-  ];
-
-  const services = [
-    'Residential Construction',
-    'Commercial Buildings',
-    'Industrial Projects',
-    'Renovation Services',
-    'Project Management',
-  ];
-
-  const socialLinks = [
-    { icon: Facebook, href: '#' },
-    { icon: Linkedin, href: '#' },
-    { icon: Twitter, href: '#' },
-    { icon: Instagram, href: '#' },
-  ];
-
   return (
-    <footer className="relative bg-gradient-to-br from-gray-900 via-blue-900 to-gray-800 text-gray-300">
-      {/* Scroll to top button */}
-      <button
-        onClick={scrollToTop}
-        className="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-brand-secondary hover:bg-brand-secondary-dark text-white p-4 rounded-full shadow-lg transition-all duration-300 hover:scale-110"
-        aria-label="Scroll to top"
-      >
-        <ArrowUp size={24} />
-      </button>
+    <footer className="relative bg-contrast text-[#9CA3AF] rounded-t-[2.5rem] sm:rounded-t-[3.5rem] md:rounded-t-[5rem] -mt-12 sm:-mt-20 pt-20 sm:pt-28 pb-6 overflow-hidden">
+      <div className="container mx-auto px-4 sm:px-8 relative z-10">
+        {/* Top Row: Brand & Magnetic Circular Scroll-to-Top */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-12 border-b border-white/10">
+          <BrandLogo contrast />
 
-      {/* Main footer content */}
-      <div className="container mx-auto px-4 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+          <motion.button
+            type="button"
+            onClick={scrollToTop}
+            whileHover={{ scale: 1.06, y: -2 }}
+            whileTap={{ scale: 0.95 }}
+            aria-label="Scroll back to top"
+            className="w-12 h-12 rounded-full bg-[#DF7A3B] hover:bg-[#F29356] text-[#14191F] flex items-center justify-center transition-colors shadow-lg self-start sm:self-auto"
+          >
+            <ArrowUp size={20} />
+          </motion.button>
+        </div>
 
-          {/* About Section */}
-          <div>
-            <img
-              src="/logo1.png"
-              alt="Bin Qasim Enterprises Logo"
-              className="h-16 w-auto mb-6 brightness-110 drop-shadow-lg"
-            />
-            <p className="mb-6 leading-relaxed text-gray-400 text-sm">
-              Building Pakistan's future with quality construction, innovative
-              designs, and exceptional service since 2010.
+        {/* 4-Column Editorial Layout */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 py-14">
+          <div className="lg:col-span-4">
+            <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#DF7A3B] mb-3">
+              Est. 2010 · Karachi
+            </span>
+            <p className="text-sm leading-relaxed text-[#B4BAC2] max-w-sm">
+              Constructing enduring residential, commercial, and industrial architecture
+              across Pakistan—grounded in structural integrity and timeless proportion.
             </p>
-            <div className="flex space-x-3">
-              {socialLinks.map((social, index) => (
-                <a
-                  key={index}
-                  href={social.href}
-                  className="bg-white/10 hover:bg-brand-secondary text-white p-2.5 rounded-full transition-all duration-300 hover:scale-110 shadow-md"
-                >
-                  <social.icon size={18} />
-                </a>
-              ))}
-            </div>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h4 className="text-lg font-semibold mb-4 text-white border-l-4 border-brand-secondary pl-3">
-              Quick Links
+          <div className="lg:col-span-2">
+            <h4 className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F3EFE8] mb-4">
+              Directory
             </h4>
-            <ul className="space-y-2 text-sm">
-              {quickLinks.map((link) => (
+            <ul className="space-y-2.5 text-sm text-[#B4BAC2]">
+              {QUICK_LINKS.map((link) => (
                 <li key={link.id}>
                   <button
+                    type="button"
                     onClick={() => scrollToSection(link.id)}
-                    className="hover:text-brand-secondary transition-colors duration-200"
+                    className="hover:text-[#DF7A3B] transition-colors"
                   >
                     {link.name}
                   </button>
@@ -103,17 +72,17 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Services */}
-          <div>
-            <h4 className="text-lg font-semibold mb-4 text-white border-l-4 border-brand-secondary pl-3">
-              Our Services
+          <div className="lg:col-span-3">
+            <h4 className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F3EFE8] mb-4">
+              Disciplines
             </h4>
-            <ul className="space-y-2 text-sm">
-              {services.map((service) => (
+            <ul className="space-y-2.5 text-sm text-[#B4BAC2]">
+              {DISCIPLINES.map((service) => (
                 <li key={service}>
                   <button
+                    type="button"
                     onClick={() => scrollToSection('services')}
-                    className="hover:text-brand-secondary transition-colors duration-200"
+                    className="hover:text-[#DF7A3B] transition-colors text-left"
                   >
                     {service}
                   </button>
@@ -122,50 +91,46 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Contact Info */}
-          <div>
-            <h4 className="text-lg font-semibold mb-4 text-white border-l-4 border-brand-secondary pl-3">
-              Contact Info
+          <div className="lg:col-span-3">
+            <h4 className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F3EFE8] mb-4">
+              Headquarters
             </h4>
-            <div className="space-y-3 text-sm">
-              <div className="flex items-start space-x-3">
-                <MapPin
-                  className="text-brand-secondary mt-0.5 flex-shrink-0"
-                  size={16}
-                />
-                <p>
-                  House # 998, 1st floor, Allah Wala Town<br />
-                  near Sufaid masjid, Korongi Crossing,<br />
-                  Karachi, Pakistan</p>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Phone
-                  className="text-brand-secondary flex-shrink-0"
-                  size={16}
-                />
-                <p>+92 321 4853051</p>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Mail
-                  className="text-brand-secondary flex-shrink-0"
-                  size={16}
-                />
-                <p>binqasim.enterprises.pk@gmail.com</p>
-              </div>
+            <div className="space-y-3 text-sm text-[#B4BAC2]">
+              <p className="leading-relaxed">
+                House # 998, 1st floor, Allah Wala Town, near Sufaid Masjid, Korangi Crossing,
+                Karachi, Pakistan
+              </p>
+              <a
+                href="tel:+923214853051"
+                className="block text-[#F3EFE8] hover:text-[#DF7A3B] transition-colors"
+              >
+                +92 321 4853051
+              </a>
+              <a
+                href="mailto:binqasim.enterprises.pk@gmail.com"
+                className="block hover:text-[#DF7A3B] transition-colors break-all"
+              >
+                binqasim.enterprises.pk@gmail.com
+              </a>
             </div>
           </div>
+        </div>
 
+        {/* Bottom Copyright Rule */}
+        <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[#9CA3AF]/75">
+          <p>&copy; {new Date().getFullYear()} Bin Qasim Enterprises. All rights reserved.</p>
+          <p>Architectural &amp; Civil Construction</p>
         </div>
       </div>
 
-      {/* Bottom Bar */}
-      <div className="bg-black/30 border-t border-gray-700 py-4 backdrop-blur-sm">
-        <div className="container mx-auto px-4 text-center text-xs text-gray-400">
-          <p>
-            &copy; {new Date().getFullYear()} Bin Qasim Enterprises. All rights
-            reserved.
-          </p>
-        </div>
+      {/* Monumental Edge-to-Edge BIN QASIM Serif Watermark */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none mt-4 text-center overflow-hidden"
+      >
+        <span className="block font-serif font-semibold text-[clamp(3.75rem,17vw,14rem)] leading-[0.82] tracking-[-0.03em] text-[#F3EFE8]/[0.05] whitespace-nowrap">
+          BIN QASIM
+        </span>
       </div>
     </footer>
   );
