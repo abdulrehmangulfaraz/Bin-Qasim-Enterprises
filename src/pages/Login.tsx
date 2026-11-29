@@ -22,11 +22,11 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-canvas bg-drafting-grid text-ink-secondary flex flex-col justify-between px-4 sm:px-8 py-8 transition-colors duration-500">
+    <div className="min-h-screen bg-canvas bg-drafting-grid text-ink-secondary flex flex-col justify-between px-5 lg:px-8 py-6 lg:py-8 transition-colors duration-500">
       <header className="container mx-auto flex items-center justify-between gap-4">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-ink-secondary hover:text-accent transition-colors"
+          className="inline-flex items-center gap-2 min-h-[44px] font-mono text-xs uppercase tracking-[0.12em] text-ink-secondary hover:text-accent transition-colors"
         >
           <ArrowLeft size={14} />
           <span>Return to Site</span>
@@ -34,14 +34,14 @@ const Login = () => {
         <ThemeToggle />
       </header>
 
-      <main className="w-full max-w-md mx-auto my-auto py-12">
-        <div className="mb-10 pb-8 border-b border-[var(--border-subtle)]">
+      <main className="w-full max-w-md mx-auto my-auto py-10 lg:py-12">
+        <div className="mb-8 lg:mb-10 pb-6 lg:pb-8 border-b border-[var(--border-subtle)]">
           <BrandLogo />
-          <span className="block font-mono text-[11px] uppercase tracking-[0.16em] text-accent mt-8 mb-2">
+          <span className="block font-mono text-[11px] uppercase tracking-[0.16em] text-accent mt-7 lg:mt-8 mb-2">
             Restricted Archive
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl font-medium text-ink-primary">
-            Studio <em className="italic font-normal text-accent">Access</em>
+          <h1 className="font-sans lg:font-serif text-3xl sm:text-4xl lg:text-5xl font-bold lg:font-medium text-ink-primary">
+            Studio <em className="not-italic lg:italic font-bold lg:font-normal text-accent">Access</em>
           </h1>
         </div>
 
@@ -77,7 +77,7 @@ const Login = () => {
 
           <button
             type="submit"
-            className="w-full inline-flex items-center justify-center gap-2.5 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium py-4 px-6 rounded-full transition-colors duration-200"
+            className="w-full min-h-[48px] inline-flex items-center justify-center gap-2.5 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium py-4 px-6 rounded-full transition-colors duration-200"
           >
             <span>Enter Admin Studio</span>
             <ArrowRight size={17} />

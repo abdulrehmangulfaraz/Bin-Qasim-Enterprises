@@ -62,27 +62,29 @@ export const SectionTitle = ({
     >
       <MaskedReveal immediate={immediate}>
         <div
-          className={`inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-accent mb-4 ${
+          className={`inline-flex items-center gap-2.5 lg:gap-3 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] lg:tracking-[0.16em] text-accent mb-3 lg:mb-4 ${
             isCentered ? 'justify-center' : ''
           }`}
         >
-          <span className="inline-block w-7 h-px bg-accent/70" aria-hidden="true" />
+          <span className="inline-block w-5 lg:w-7 h-px bg-accent/70" aria-hidden="true" />
           <span>{indexLabel}</span>
         </div>
       </MaskedReveal>
 
       <MaskedReveal delay={0.08} immediate={immediate}>
-        <h2 className="font-serif text-4xl sm:text-5xl lg:text-[3.75rem] font-medium tracking-[-0.025em] leading-[1.04] text-ink-primary">
+        <h2 className="font-sans lg:font-serif text-[1.95rem] sm:text-4xl lg:text-[3.75rem] font-bold lg:font-medium tracking-[-0.03em] lg:tracking-[-0.025em] leading-[1.08] lg:leading-[1.04] text-ink-primary">
           {title}{' '}
           {italicAccent && (
-            <em className="italic font-normal text-accent">{italicAccent}</em>
+            <em className="not-italic lg:italic font-bold lg:font-normal text-accent">
+              {italicAccent}
+            </em>
           )}
         </h2>
       </MaskedReveal>
 
       {description && (
         <MaskedReveal delay={0.14} immediate={immediate}>
-          <p className="mt-5 text-base sm:text-lg text-ink-secondary leading-relaxed">
+          <p className="mt-3.5 lg:mt-5 text-[15px] lg:text-lg text-ink-secondary leading-[1.65] lg:leading-relaxed">
             {description}
           </p>
         </MaskedReveal>

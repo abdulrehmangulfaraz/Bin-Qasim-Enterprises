@@ -74,7 +74,7 @@
   h5,
   h6 {
     color: var(--text-primary);
-    @apply font-serif;
+    @apply font-sans lg:font-serif;
   }
 
   ::selection {
@@ -89,6 +89,15 @@
       linear-gradient(to right, var(--drafting-line) 1px, transparent 1px),
       linear-gradient(to bottom, var(--drafting-line) 1px, transparent 1px);
     background-size: 64px 64px;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 

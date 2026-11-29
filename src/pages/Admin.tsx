@@ -229,7 +229,7 @@ const Admin = () => {
     <div className="min-h-screen bg-canvas bg-drafting-grid text-ink-secondary transition-colors duration-500">
       {/* Editorial Top Bar */}
       <header className="sticky top-0 z-30 bg-canvas/85 backdrop-blur-md border-b border-[var(--border-subtle)]">
-        <div className="container mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="container mx-auto px-4 lg:px-8 py-3 lg:py-4 flex flex-wrap items-center justify-between gap-3 lg:gap-4">
           <div className="flex items-center gap-5">
             <BrandLogo />
             <span className="hidden sm:inline-block h-6 w-px bg-[var(--border-subtle)]" />
@@ -238,21 +238,22 @@ const Admin = () => {
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 lg:gap-3">
             <ThemeToggle />
 
             <Link
               to="/"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--border-subtle)] hover:border-accent font-mono text-[11px] uppercase tracking-[0.1em] text-ink-primary transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] lg:min-h-0 px-3.5 lg:px-4 py-2 rounded-full border border-[var(--border-subtle)] hover:border-accent font-mono text-[11px] uppercase tracking-[0.1em] text-ink-primary transition-colors"
             >
               <ArrowLeft size={14} className="text-accent" />
-              <span>Public Site</span>
+              <span className="hidden sm:inline">Public Site</span>
+              <span className="sm:hidden">Site</span>
             </Link>
 
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 font-mono text-[11px] uppercase tracking-[0.1em] text-red-700 dark:text-red-300 transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] lg:min-h-0 px-3.5 lg:px-4 py-2 rounded-full border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 font-mono text-[11px] uppercase tracking-[0.1em] text-red-700 dark:text-red-300 transition-colors"
             >
               <LogOut size={14} />
               <span>Logout</span>
@@ -262,14 +263,14 @@ const Admin = () => {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 sm:px-8 py-12 sm:py-16 max-w-4xl">
-        <div className="pb-8 mb-10 border-b border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <main className="container mx-auto px-5 lg:px-8 py-10 lg:py-16 max-w-4xl">
+        <div className="pb-6 lg:pb-8 mb-8 lg:mb-10 border-b border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <span className="block font-mono text-[11px] uppercase tracking-[0.16em] text-accent mb-2">
               Repository // Main Branch
             </span>
-            <h1 className="font-serif text-4xl sm:text-5xl font-medium text-ink-primary">
-              Publish <em className="italic font-normal text-accent">Case Study</em>
+            <h1 className="font-sans lg:font-serif text-3xl sm:text-4xl lg:text-5xl font-bold lg:font-medium text-ink-primary">
+              Publish <em className="not-italic lg:italic font-bold lg:font-normal text-accent">Case Study</em>
             </h1>
           </div>
           <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-secondary">
@@ -451,7 +452,7 @@ const Admin = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium py-4 px-6 rounded-full transition-colors duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full min-h-[50px] bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium py-4 px-6 rounded-full transition-colors duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <Plus size={18} />
             <span>{isSubmitting ? 'Publishing to Repository...' : 'Publish Case Study'}</span>

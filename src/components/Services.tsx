@@ -101,13 +101,126 @@ const Services = () => {
   const [activeIndex, setActiveIndex] = useState<string>('01');
   const activeService = SERVICES.find((s) => s.index === activeIndex) ?? SERVICES[0];
 
-  const handleRowClick = (index: string) => {
+  const handleMobileToggle = (index: string) => {
     setActiveIndex((prev) => (prev === index ? '' : index));
   };
 
   return (
-    <section id="services" className="bg-canvas relative pt-12 sm:pt-20 pb-20 sm:pb-32">
-      <div className="container mx-auto px-4 sm:px-8">
+    <section id="services" className="bg-canvas relative py-14 px-5 lg:py-0 lg:px-0 lg:pt-20 lg:pb-32">
+      {/* ================================================================
+          MOBILE & TABLET SERVICES (< 1024px) — Expandable Accordion List
+          ================================================================ */}
+      <div className="lg:hidden">
+        <SectionTitle
+          indexLabel="02 — Disciplines"
+          title="Crafted Across Every"
+          italicAccent="Architectural Scale"
+          description="Tap any construction discipline below to preview deliverables and scope."
+        />
+
+        <div className="mt-8 border-t border-[var(--border-subtle)]">
+          {SERVICES.map((service) => {
+            const isOpen = activeIndex === service.index;
+
+            return (
+              <div
+                key={service.index}
+                className="border-b border-[var(--border-subtle)]"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleMobileToggle(service.index)}
+                  aria-expanded={isOpen}
+                  className="w-full min-h-[60px] py-4 flex items-center justify-between gap-4 text-left"
+                >
+                  <div className="flex items-baseline gap-3.5 min-w-0">
+                    <span className="font-mono text-xs text-accent shrink-0">
+                      {service.index}
+                    </span>
+                    <div className="min-w-0">
+                      <h3
+                        className={`font-sans text-lg sm:text-xl font-bold tracking-tight transition-colors ${
+                          isOpen ? 'text-accent' : 'text-ink-primary'
+                        }`}
+                      >
+                        {service.title}
+                      </h3>
+                      <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-secondary mt-0.5">
+                        {service.mode}
+                      </span>
+                    </div>
+                  </div>
+
+                  <span
+                    aria-hidden="true"
+                    className={`w-10 h-10 rounded-full border border-[var(--border-subtle)] flex items-center justify-center shrink-0 text-accent transition-transform duration-300 ${
+                      isOpen ? 'rotate-45 border-accent bg-accent/10' : 'rotate-0'
+                    }`}
+                  >
+                    <Plus size={18} />
+                  </span>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pb-6 pt-1 pl-7">
+                        <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden bg-tonal mb-4">
+                          <img
+                            src={service.image}
+                            alt={`${service.title} — ${service.caption}`}
+                            loading="lazy"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+
+                        <p className="font-sans text-[15px] leading-[1.65] text-ink-secondary mb-4">
+                          {service.summary}
+                        </p>
+
+                        <ul className="space-y-2 mb-5">
+                          {service.deliverables.map((item) => (
+                            <li
+                              key={item}
+                              className="flex items-center gap-2.5 text-sm font-medium text-ink-primary"
+                            >
+                              <span
+                                className="w-1.5 h-1.5 rounded-full bg-accent shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <button
+                          type="button"
+                          onClick={() => scrollToSection('contact')}
+                          className="inline-flex items-center gap-2 min-h-[44px] font-mono text-xs uppercase tracking-[0.14em] text-accent"
+                        >
+                          <span>Commission Scope</span>
+                          <ArrowRight size={14} />
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ================================================================
+          DESKTOP SERVICES (>= 1024px) — Strictly Preserved Original Design
+          ================================================================ */}
+      <div className="hidden lg:block container mx-auto px-8">
         <SectionTitle
           indexLabel="02 — Disciplines"
           title="Crafted Across Every"
@@ -115,9 +228,8 @@ const Services = () => {
           description="From residential sanctuaries to heavy-span industrial complexes, explore each discipline to inspect its engineering deliverables."
         />
 
-        <div className="mt-10 lg:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Left: Full-Width Hairline Interactive Index */}
-          <div className="lg:col-span-7 border-t border-[var(--border-subtle)]">
+        <div className="mt-16 grid grid-cols-12 gap-16 items-start">
+          <div className="col-span-7 border-t border-[var(--border-subtle)]">
             {SERVICES.map((service) => {
               const isActive = activeIndex === service.index;
 
@@ -138,18 +250,18 @@ const Services = () => {
 
                   <button
                     type="button"
-                    onClick={() => handleRowClick(service.index)}
+                    onClick={() => setActiveIndex(service.index)}
                     aria-expanded={isActive}
-                    className="w-full py-5 sm:py-7 px-3 sm:px-6 text-left flex items-start justify-between gap-3 sm:gap-6"
+                    className="w-full py-7 px-6 text-left flex items-start justify-between gap-6"
                   >
-                    <div className="flex items-baseline gap-3 sm:gap-7 min-w-0">
+                    <div className="flex items-baseline gap-7">
                       <span className="font-mono text-xs text-accent shrink-0">
                         {service.index}
                       </span>
-                      <div className="min-w-0">
-                        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-baseline gap-1 sm:gap-3">
+                      <div>
+                        <div className="flex flex-wrap items-baseline gap-3">
                           <h3
-                            className={`font-serif text-2xl sm:text-4xl font-medium transition-colors leading-tight ${
+                            className={`font-serif text-4xl font-medium transition-colors ${
                               isActive ? 'text-accent' : 'text-ink-primary'
                             }`}
                           >
@@ -159,7 +271,7 @@ const Services = () => {
                             {service.mode}
                           </span>
                         </div>
-                        <p className="text-sm sm:text-base text-ink-secondary mt-2 leading-relaxed max-w-xl">
+                        <p className="text-base text-ink-secondary mt-2 leading-relaxed max-w-xl">
                           {service.summary}
                         </p>
                       </div>
@@ -167,13 +279,13 @@ const Services = () => {
 
                     <span
                       aria-hidden="true"
-                      className={`mt-1 shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full border flex items-center justify-center transition-colors ${
+                      className={`mt-1.5 shrink-0 w-9 h-9 rounded-full border flex items-center justify-center transition-colors ${
                         isActive
                           ? 'border-accent text-accent'
                           : 'border-[var(--border-subtle)] text-ink-secondary'
                       }`}
                     >
-                      {isActive ? <Minus size={15} /> : <Plus size={15} />}
+                      {isActive ? <Minus size={16} /> : <Plus size={16} />}
                     </span>
                   </button>
 
@@ -186,46 +298,30 @@ const Services = () => {
                         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                         className="overflow-hidden"
                       >
-                        <div className="px-3 sm:px-6 pb-6 sm:pb-7 pl-8 sm:pl-16">
-                          {/* Compact Mobile Architectural Preview Image */}
-                          <div className="lg:hidden mb-4 rounded-xl overflow-hidden aspect-[16/9] bg-tonal relative">
-                            <img
-                              src={service.image}
-                              alt={`${service.title} — ${service.caption}`}
-                              loading="lazy"
-                              className="w-full h-full object-cover"
-                            />
-                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-                            <span className="absolute bottom-2.5 left-3 font-serif italic text-lg text-[#F6F3EE]">
-                              {service.caption}
-                            </span>
-                          </div>
+                        <div className="px-6 pb-7 pl-16 flex flex-row items-end justify-between gap-6">
+                          <ul className="space-y-2">
+                            {service.deliverables.map((item) => (
+                              <li
+                                key={item}
+                                className="flex items-center gap-3 text-sm text-ink-primary"
+                              >
+                                <span
+                                  className="w-1.5 h-1.5 rounded-full bg-accent shrink-0"
+                                  aria-hidden="true"
+                                />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
 
-                          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 sm:gap-6">
-                            <ul className="space-y-2">
-                              {service.deliverables.map((item) => (
-                                <li
-                                  key={item}
-                                  className="flex items-center gap-3 text-sm text-ink-primary"
-                                >
-                                  <span
-                                    className="w-1.5 h-1.5 rounded-full bg-accent shrink-0"
-                                    aria-hidden="true"
-                                  />
-                                  <span>{item}</span>
-                                </li>
-                              ))}
-                            </ul>
-
-                            <button
-                              type="button"
-                              onClick={() => scrollToSection('contact')}
-                              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-accent hover:text-accent-hover transition-colors self-start sm:self-end shrink-0"
-                            >
-                              <span>Commission Scope</span>
-                              <ArrowRight size={14} />
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => scrollToSection('contact')}
+                            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-accent hover:text-accent-hover transition-colors self-end shrink-0"
+                          >
+                            <span>Commission Scope</span>
+                            <ArrowRight size={14} />
+                          </button>
                         </div>
                       </motion.div>
                     )}
@@ -235,8 +331,7 @@ const Services = () => {
             })}
           </div>
 
-          {/* Right: Taller Sticky Arched Architectural Preview Image + Caption Below (Desktop) */}
-          <div className="lg:col-span-5 hidden lg:block">
+          <div className="col-span-5">
             <div className="sticky top-28 w-full max-w-md ml-auto">
               <div className="relative h-[460px] xl:h-[500px] w-full rounded-t-[14rem] overflow-hidden bg-tonal">
                 <AnimatePresence mode="wait">
@@ -257,7 +352,6 @@ const Services = () => {
                 />
               </div>
 
-              {/* Refined Monospace Caption Underneath the Arch */}
               <div className="mt-4 pt-3 border-t border-[var(--border-subtle)] flex items-baseline justify-between gap-4">
                 <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink-primary">
                   {activeService.index} — {activeService.title.toUpperCase()}

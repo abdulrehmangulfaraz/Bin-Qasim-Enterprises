@@ -13,19 +13,30 @@ const CustomCursor = () => {
   const springY = useSpring(rawY, { stiffness: 420, damping: 36, mass: 0.4 });
 
   useEffect(() => {
-    const pointerQuery = window.matchMedia('(pointer: fine)');
+    const desktopQuery = window.matchMedia('(min-width: 1024px)');
+    const pointerFineQuery = window.matchMedia('(pointer: fine)');
+    const pointerCoarseQuery = window.matchMedia('(pointer: coarse)');
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const evaluate = () => {
-      setEnabled(pointerQuery.matches && !motionQuery.matches);
+      setEnabled(
+        desktopQuery.matches &&
+          pointerFineQuery.matches &&
+          !pointerCoarseQuery.matches &&
+          !motionQuery.matches
+      );
     };
 
     evaluate();
-    pointerQuery.addEventListener('change', evaluate);
+    desktopQuery.addEventListener('change', evaluate);
+    pointerFineQuery.addEventListener('change', evaluate);
+    pointerCoarseQuery.addEventListener('change', evaluate);
     motionQuery.addEventListener('change', evaluate);
 
     return () => {
-      pointerQuery.removeEventListener('change', evaluate);
+      desktopQuery.removeEventListener('change', evaluate);
+      pointerFineQuery.removeEventListener('change', evaluate);
+      pointerCoarseQuery.removeEventListener('change', evaluate);
       motionQuery.removeEventListener('change', evaluate);
     };
   }, []);

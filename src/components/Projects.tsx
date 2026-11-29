@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import ProjectCard from './ProjectCard';
 import ProjectModal from './ProjectModal';
 import CurvedDivider from './CurvedDivider';
@@ -130,7 +130,6 @@ const DesktopHorizontalShowcase = ({
     }
   };
 
-  // Compact vertical scroll runway tailored to project count (no empty void)
   const desktopTrackHeightVh =
     projects.length <= 3
       ? projects.length === 2
@@ -223,6 +222,7 @@ const Projects = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [mobileActiveDot, setMobileActiveDot] = useState(0);
 
   const shouldReduceMotion = useReducedMotion();
   const mobileCarouselRef = useRef<HTMLDivElement>(null);
@@ -258,14 +258,40 @@ const Projects = () => {
     activeCategory === 'All'
       ? projects
       : projects.filter(
-        (project) => project.category.toLowerCase() === activeCategory.toLowerCase()
-      );
+          (project) => project.category.toLowerCase() === activeCategory.toLowerCase()
+        );
 
-  const scrollMobileCarousel = (direction: -1 | 1) => {
-    const el = mobileCarouselRef.current;
-    if (!el) return;
-    const step = el.clientWidth * 0.85;
-    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  const handleCategorySelect = (category: string) => {
+    setActiveCategory(category);
+    setMobileActiveDot(0);
+    if (mobileCarouselRef.current) {
+      mobileCarouselRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleMobileScroll = () => {
+    const container = mobileCarouselRef.current;
+    if (!container || filteredProjects.length <= 1) return;
+    const maxScroll = container.scrollWidth - container.clientWidth;
+    if (maxScroll <= 0) {
+      setMobileActiveDot(0);
+      return;
+    }
+    const ratio = container.scrollLeft / maxScroll;
+    const idx = Math.min(
+      filteredProjects.length - 1,
+      Math.max(0, Math.round(ratio * (filteredProjects.length - 1)))
+    );
+    setMobileActiveDot(idx);
+  };
+
+  const scrollMobileToDot = (idx: number) => {
+    const container = mobileCarouselRef.current;
+    if (!container || filteredProjects.length <= 1) return;
+    const maxScroll = Math.max(container.scrollWidth - container.clientWidth, 0);
+    const targetLeft = (idx / (filteredProjects.length - 1)) * maxScroll;
+    container.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    setMobileActiveDot(idx);
   };
 
   const useStickyHorizontal =
@@ -274,164 +300,264 @@ const Projects = () => {
   return (
     <section
       id="projects"
-      className="relative bg-tonal rounded-t-[2.5rem] sm:rounded-t-[3.5rem] md:rounded-t-[5rem] -mt-12 sm:-mt-20 pt-16 sm:pt-24"
+      className="relative bg-tonal rounded-t-[2rem] lg:rounded-t-[5rem] -mt-8 lg:-mt-20 pt-14 lg:pt-24"
     >
-      {/* Header & Category Filter Strip */}
-      <div className="container mx-auto px-4 sm:px-8 pb-8 sm:pb-10">
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
+      {/* ================================================================
+          MOBILE & TABLET PROJECTS (< 1024px) — Peek Snap Carousel
+          ================================================================ */}
+      <div className="lg:hidden pb-10">
+        <div className="px-5 pb-6">
           <SectionTitle
             indexLabel="03 — Selected Works"
             title="Portfolio of"
             italicAccent="Built Landmarks"
-            description="Glide across our residential, commercial, industrial, and renovation commissions—select any frame to inspect its full dossier."
+            description="Swipe through completed projects and tap any card to open its dossier."
           />
-
-          {/* Editorial Filter Pills */}
-          <div className="flex flex-wrap gap-2 self-start lg:self-end">
-            {CATEGORIES.map((category) => {
-              const isSelected = activeCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setActiveCategory(category)}
-                  className={`relative px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] transition-colors duration-200 border ${
-                    isSelected
-                      ? 'text-[#F6F3EE] border-accent'
-                      : 'text-ink-secondary border-[var(--border-subtle)] hover:text-ink-primary hover:border-accent/50'
-                  }`}
-                >
-                  {isSelected && (
-                    <motion.span
-                      layoutId="portfolioFilterPill"
-                      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                      className="absolute inset-0 rounded-full bg-accent"
-                    />
-                  )}
-                  <span className="relative z-10">{category}</span>
-                </button>
-              );
-            })}
-          </div>
         </div>
-      </div>
 
-      {/* Loading Skeleton */}
-      {isLoading ? (
-        <div className="container mx-auto px-4 sm:px-8 pb-20">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {Array.from({ length: 3 }).map((_, idx) => (
-              <div key={idx} className="animate-pulse">
-                <div className="aspect-[16/10] rounded-2xl bg-canvas/70" />
-                <div className="pt-5 space-y-3">
+        {/* Single-Row Horizontally Scrollable Filter Chips */}
+        <div className="overflow-x-auto no-scrollbar flex gap-2 px-5 pb-6">
+          {CATEGORIES.map((category) => {
+            const isSelected = activeCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => handleCategorySelect(category)}
+                className={`relative shrink-0 min-h-[44px] px-4 py-2 rounded-full font-mono text-[11px] uppercase tracking-[0.12em] border transition-colors ${
+                  isSelected
+                    ? 'bg-accent border-accent text-[#F6F3EE]'
+                    : 'bg-canvas/55 border-[var(--border-subtle)] text-ink-secondary'
+                }`}
+              >
+                {category}
+              </button>
+            );
+          })}
+        </div>
+
+        {isLoading ? (
+          <div className="flex gap-4 overflow-hidden px-5 pb-4">
+            {[0, 1].map((idx) => (
+              <div key={idx} className="w-[84vw] max-w-[340px] shrink-0 animate-pulse">
+                <div className="aspect-[4/3] rounded-2xl bg-canvas/70" />
+                <div className="pt-4 space-y-2.5">
                   <div className="h-3 w-1/2 bg-canvas/70 rounded" />
-                  <div className="h-7 w-3/4 bg-canvas/70 rounded" />
+                  <div className="h-6 w-3/4 bg-canvas/70 rounded" />
                   <div className="h-4 w-full bg-canvas/70 rounded" />
                 </div>
               </div>
             ))}
           </div>
-        </div>
-      ) : filteredProjects.length === 0 ? (
-        /* Empty Category State */
-        <div className="container mx-auto px-4 sm:px-8 pb-20">
-          <div className="py-14 border-y border-[var(--border-subtle)] text-center max-w-2xl mx-auto">
-            <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent block mb-3">
-              Archive // {activeCategory}
-            </span>
-            <h3 className="font-serif text-3xl sm:text-4xl font-medium text-ink-primary mb-3">
-              No Published {activeCategory} Dossiers Yet
-            </h3>
-            <p className="text-ink-secondary mb-7">
-              Our civil engineering team executes bespoke {activeCategory.toLowerCase()} builds
-              across Karachi and nationwide.
-            </p>
-            <button
-              type="button"
-              onClick={() => scrollToSection('contact')}
-              className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium px-7 py-3.5 rounded-full transition-colors"
-            >
-              <span>Discuss a {activeCategory} Project</span>
-              <ArrowRight size={16} />
-            </button>
-          </div>
-        </div>
-      ) : (
-        <>
-          {/* Desktop Showcase */}
-          {useStickyHorizontal ? (
-            <DesktopHorizontalShowcase
-              key={activeCategory}
-              projects={filteredProjects}
-              onSelect={setSelectedProject}
-            />
-          ) : (
-            <div className="hidden lg:block container mx-auto px-8 pb-14">
-              <div className="flex gap-8 xl:gap-10 overflow-x-auto pb-4">
-                {filteredProjects.map((project, index) => (
-                  <ProjectCard
-                    key={project.id}
-                    project={project}
-                    index={index}
-                    onSelect={setSelectedProject}
-                    className="w-[460px] xl:w-[520px] shrink-0"
-                  />
-                ))}
-              </div>
+        ) : filteredProjects.length === 0 ? (
+          <div className="px-5 pb-6">
+            <div className="py-10 px-5 rounded-2xl bg-canvas/60 border border-[var(--border-subtle)] text-center">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent block mb-2">
+                Archive // {activeCategory}
+              </span>
+              <h3 className="font-sans text-xl font-bold text-ink-primary mb-2">
+                No {activeCategory} Dossiers Yet
+              </h3>
+              <p className="text-[14px] text-ink-secondary mb-5">
+                Our civil team accepts bespoke {activeCategory.toLowerCase()} builds nationwide.
+              </p>
+              <button
+                type="button"
+                onClick={() => scrollToSection('contact')}
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-accent text-[#F6F3EE] text-sm font-semibold px-6 py-3 rounded-full"
+              >
+                <span>Discuss a Project</span>
+                <ArrowRight size={15} />
+              </button>
             </div>
-          )}
-
-          {/* Mobile & Tablet Horizontal Snap Carousel (< lg) */}
-          <div className="lg:hidden pb-10">
+          </div>
+        ) : (
+          <>
             <div
               ref={mobileCarouselRef}
-              className="flex gap-5 overflow-x-auto snap-x snap-mandatory px-4 sm:px-8 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              onScroll={handleMobileScroll}
+              className="flex gap-4 overflow-x-auto snap-x snap-mandatory px-5 pb-4 no-scrollbar"
             >
-              {filteredProjects.map((project, index) => (
-                <div
-                  key={project.id}
-                  className="snap-start shrink-0 w-[84vw] sm:w-[66vw]"
-                >
-                  <ProjectCard
-                    project={project}
-                    index={index}
-                    onSelect={setSelectedProject}
-                  />
+              {filteredProjects.map((project, index) => {
+                const coverImg =
+                  project.images[0] ??
+                  'https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=800';
+                return (
+                  <article
+                    key={project.id}
+                    className="w-[84vw] max-w-[340px] shrink-0 snap-center"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(project)}
+                      className="w-full text-left rounded-2xl bg-canvas/75 border border-[var(--border-subtle)] overflow-hidden transition-transform active:scale-[0.99]"
+                    >
+                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-canvas">
+                        <img
+                          src={coverImg}
+                          alt={`${project.title} — ${project.category}`}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+                        <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-canvas/90 backdrop-blur-sm font-mono text-[10px] uppercase tracking-[0.12em] text-ink-primary">
+                          {project.category}
+                        </span>
+                        <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-canvas/90 backdrop-blur-sm font-mono text-[10px] text-accent">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+                      </div>
+
+                      <div className="p-4">
+                        <h3 className="font-sans text-xl font-bold text-ink-primary leading-snug line-clamp-1">
+                          {project.title}
+                        </h3>
+                        <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-secondary">
+                          <span className="truncate">{project.location}</span>
+                          <span className="text-accent shrink-0">{project.duration}</span>
+                        </div>
+                        <div className="mt-3 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs font-semibold text-accent">
+                          <span>View Case Study</span>
+                          <ArrowUpRight size={15} />
+                        </div>
+                      </div>
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* Interactive Scroll-Synced Dot Indicators */}
+            {filteredProjects.length > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-2 px-5">
+                {filteredProjects.map((project, idx) => {
+                  const isActive = idx === mobileActiveDot;
+                  return (
+                    <button
+                      key={project.id}
+                      type="button"
+                      onClick={() => scrollMobileToDot(idx)}
+                      aria-label={`Jump to project ${idx + 1}: ${project.title}`}
+                      className="min-w-[28px] min-h-[36px] flex items-center justify-center"
+                    >
+                      <span
+                        className={`block h-1.5 rounded-full transition-all duration-300 ${
+                          isActive ? 'w-6 bg-accent' : 'w-1.5 bg-ink-secondary/35'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* ================================================================
+          DESKTOP PROJECTS (>= 1024px) — Strictly Preserved Original Design
+          ================================================================ */}
+      <div className="hidden lg:block">
+        <div className="container mx-auto px-8 pb-10">
+          <div className="flex flex-row items-end justify-between gap-8">
+            <SectionTitle
+              indexLabel="03 — Selected Works"
+              title="Portfolio of"
+              italicAccent="Built Landmarks"
+              description="Glide across our residential, commercial, industrial, and renovation commissions—select any frame to inspect its full dossier."
+            />
+
+            <div className="flex flex-wrap gap-2 self-end">
+              {CATEGORIES.map((category) => {
+                const isSelected = activeCategory === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => handleCategorySelect(category)}
+                    className={`relative px-4 py-2 rounded-full font-mono text-[11px] uppercase tracking-[0.12em] transition-colors duration-200 border ${
+                      isSelected
+                        ? 'text-[#F6F3EE] border-accent'
+                        : 'text-ink-secondary border-[var(--border-subtle)] hover:text-ink-primary hover:border-accent/50'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="portfolioFilterPill"
+                        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                        className="absolute inset-0 rounded-full bg-accent"
+                      />
+                    )}
+                    <span className="relative z-10">{category}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {isLoading ? (
+          <div className="container mx-auto px-8 pb-20">
+            <div className="grid grid-cols-3 gap-8">
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <div key={idx} className="animate-pulse">
+                  <div className="aspect-[16/10] rounded-2xl bg-canvas/70" />
+                  <div className="pt-5 space-y-3">
+                    <div className="h-3 w-1/2 bg-canvas/70 rounded" />
+                    <div className="h-7 w-3/4 bg-canvas/70 rounded" />
+                    <div className="h-4 w-full bg-canvas/70 rounded" />
+                  </div>
                 </div>
               ))}
             </div>
-
-            {filteredProjects.length > 1 && (
-              <div className="px-4 sm:px-8 flex items-center justify-between pt-2">
-                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary">
-                  Swipe to explore ({filteredProjects.length})
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => scrollMobileCarousel(-1)}
-                    aria-label="Scroll projects left"
-                    className="w-10 h-10 rounded-full border border-[var(--border-subtle)] text-ink-primary hover:border-accent hover:text-accent flex items-center justify-center transition-colors"
-                  >
-                    <ArrowLeft size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollMobileCarousel(1)}
-                    aria-label="Scroll projects right"
-                    className="w-10 h-10 rounded-full border border-[var(--border-subtle)] text-ink-primary hover:border-accent hover:text-accent flex items-center justify-center transition-colors"
-                  >
-                    <ArrowRight size={16} />
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
-        </>
-      )}
+        ) : filteredProjects.length === 0 ? (
+          <div className="container mx-auto px-8 pb-20">
+            <div className="py-14 border-y border-[var(--border-subtle)] text-center max-w-2xl mx-auto">
+              <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent block mb-3">
+                Archive // {activeCategory}
+              </span>
+              <h3 className="font-serif text-4xl font-medium text-ink-primary mb-3">
+                No Published {activeCategory} Dossiers Yet
+              </h3>
+              <p className="text-ink-secondary mb-7">
+                Our civil engineering team executes bespoke {activeCategory.toLowerCase()} builds
+                across Karachi and nationwide.
+              </p>
+              <button
+                type="button"
+                onClick={() => scrollToSection('contact')}
+                className="inline-flex items-center gap-2 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium px-7 py-3.5 rounded-full transition-colors"
+              >
+                <span>Discuss a {activeCategory} Project</span>
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          </div>
+        ) : useStickyHorizontal ? (
+          <DesktopHorizontalShowcase
+            key={activeCategory}
+            projects={filteredProjects}
+            onSelect={setSelectedProject}
+          />
+        ) : (
+          <div className="container mx-auto px-8 pb-14">
+            <div className="flex gap-8 xl:gap-10 overflow-x-auto pb-4">
+              {filteredProjects.map((project, index) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  index={index}
+                  onSelect={setSelectedProject}
+                  className="w-[460px] xl:w-[520px] shrink-0"
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
 
-      {/* Sweeping Parabolic Transition into Testimonials (Canvas Primary) */}
-      <CurvedDivider variant="parabolic" fillClassName="fill-canvas" className="mt-2 sm:mt-4" />
+      <CurvedDivider variant="parabolic" fillClassName="fill-canvas" className="mt-2 lg:mt-4" />
 
       <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
     </section>

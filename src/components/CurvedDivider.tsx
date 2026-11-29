@@ -30,7 +30,7 @@ const CurvedDivider = ({
       <svg
         viewBox="0 0 1440 120"
         preserveAspectRatio="none"
-        className="block w-full h-12 sm:h-20 md:h-28"
+        className="block w-full h-8 sm:h-12 lg:h-28"
       >
         <path
           d={PATHS[variant]}

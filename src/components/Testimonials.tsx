@@ -86,8 +86,84 @@ const Testimonials = () => {
   const activeItem = TESTIMONIALS[currentIndex];
 
   return (
-    <section id="testimonials" className="bg-canvas relative pt-12 sm:pt-16">
-      <div className="container mx-auto px-4 sm:px-8 pb-16 sm:pb-24">
+    <section id="testimonials" className="bg-canvas relative pt-10 lg:pt-16">
+      {/* ================================================================
+          MOBILE & TABLET TESTIMONIALS (< 1024px) — Compact Tonal Quote Card
+          ================================================================ */}
+      <div className="lg:hidden py-10 px-5">
+        <SectionTitle
+          indexLabel="04 — Client Voices"
+          title="Enduring"
+          italicAccent="Relationships"
+        />
+
+        <div className="mt-7 rounded-2xl bg-tonal/70 border border-[var(--border-subtle)] overflow-hidden">
+          {/* 6-second Animated Progress Bar Along Top Edge */}
+          <div className="h-[3px] w-full bg-[var(--border-subtle)]">
+            <div
+              className="h-full bg-accent transition-[width] duration-75 ease-linear"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+
+          <div className="p-6">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeItem.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.28 }}
+              >
+                <blockquote className="font-sans text-lg leading-relaxed font-medium text-ink-primary">
+                  &ldquo;{activeItem.text}&rdquo;
+                </blockquote>
+
+                <div className="mt-6 pt-4 border-t border-[var(--border-subtle)]">
+                  <div className="font-sans text-base font-bold text-ink-primary">
+                    {activeItem.name}
+                  </div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent mt-0.5">
+                    {activeItem.position} · {activeItem.company}
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* Horizontally Scrollable Client Selector Pills */}
+        <div
+          role="tablist"
+          aria-label="Select client testimonial"
+          className="mt-4 flex gap-2 overflow-x-auto no-scrollbar pb-1"
+        >
+          {TESTIMONIALS.map((item, idx) => {
+            const isSelected = idx === currentIndex;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => handleSelect(idx)}
+                className={`shrink-0 min-h-[44px] px-4 py-2 rounded-full font-sans text-xs font-semibold border transition-colors ${
+                  isSelected
+                    ? 'bg-accent border-accent text-[#F6F3EE]'
+                    : 'bg-tonal/40 border-[var(--border-subtle)] text-ink-secondary'
+                }`}
+              >
+                {item.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ================================================================
+          DESKTOP TESTIMONIALS (>= 1024px) — Strictly Preserved Original Design
+          ================================================================ */}
+      <div className="hidden lg:block container mx-auto px-8 pb-24">
         <SectionTitle
           indexLabel="04 — Client Voices"
           title="Enduring"
@@ -95,15 +171,13 @@ const Testimonials = () => {
           align="center"
         />
 
-        {/* Open Centered Editorial Quote Stage */}
         <div
-          className="mt-10 sm:mt-12 max-w-4xl mx-auto text-center"
+          className="mt-12 max-w-4xl mx-auto text-center"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
           onFocusCapture={() => setIsPaused(true)}
           onBlurCapture={() => setIsPaused(false)}
         >
-          {/* Oversized Sculptural Bronze Quotation Emblem */}
           <div className="flex justify-center mb-4" aria-hidden="true">
             <svg
               width="52"
@@ -120,7 +194,7 @@ const Testimonials = () => {
             </svg>
           </div>
 
-          <div className="min-h-[230px] sm:min-h-[200px] flex items-center justify-center">
+          <div className="min-h-[200px] flex items-center justify-center">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeItem.id}
@@ -129,15 +203,15 @@ const Testimonials = () => {
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               >
-                <blockquote className="font-serif italic text-xl sm:text-3xl md:text-4xl leading-[1.32] sm:leading-[1.28] text-ink-primary">
+                <blockquote className="font-serif italic text-4xl leading-[1.28] text-ink-primary">
                   &ldquo;{activeItem.text}&rdquo;
                 </blockquote>
 
-                <div className="mt-6 sm:mt-7">
-                  <div className="font-serif text-xl sm:text-2xl font-medium text-ink-primary">
+                <div className="mt-7">
+                  <div className="font-serif text-2xl font-medium text-ink-primary">
                     {activeItem.name}
                   </div>
-                  <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-accent mt-1">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent mt-1">
                     {activeItem.position} · {activeItem.company}
                   </div>
                 </div>
@@ -145,19 +219,17 @@ const Testimonials = () => {
             </AnimatePresence>
           </div>
 
-          {/* 6-Second Animated Progress Line */}
-          <div className="mt-7 sm:mt-8 max-w-md mx-auto h-px bg-[var(--border-subtle)] overflow-hidden">
+          <div className="mt-8 max-w-md mx-auto h-px bg-[var(--border-subtle)] overflow-hidden">
             <div
               className="h-[2px] bg-accent transition-[width] duration-75 ease-linear"
               style={{ width: `${progress}%` }}
             />
           </div>
 
-          {/* Minimalist Horizontal Client Selector Tabs */}
           <div
             role="tablist"
             aria-label="Select client testimonial"
-            className="mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 sm:gap-10"
+            className="mt-7 flex flex-wrap items-center justify-center gap-10"
           >
             {TESTIMONIALS.map((item, idx) => {
               const isSelected = idx === currentIndex;
@@ -171,7 +243,7 @@ const Testimonials = () => {
                   className="relative pb-2 text-left transition-colors"
                 >
                   <span
-                    className={`font-serif text-base sm:text-xl transition-colors ${
+                    className={`font-serif text-xl transition-colors ${
                       isSelected
                         ? 'text-ink-primary font-semibold'
                         : 'text-ink-secondary hover:text-ink-primary'
@@ -193,7 +265,6 @@ const Testimonials = () => {
         </div>
       </div>
 
-      {/* Sweeping Arch Transition into Contact (Sandstone Tonal) */}
       <CurvedDivider variant="arch" fillClassName="fill-tonal" />
     </section>
   );

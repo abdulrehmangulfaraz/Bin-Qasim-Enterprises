@@ -1,5 +1,5 @@
 import { useState, ChangeEvent, FormEvent } from 'react';
-import { ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, AlertCircle, Phone, Mail, MapPin } from 'lucide-react';
 import { SectionTitle } from './EditorialMotion';
 import { useTheme } from '../context/theme-context';
 
@@ -72,16 +72,228 @@ const Contact = () => {
   const underlineFieldClasses =
     'w-full bg-transparent border-0 border-b border-[var(--border-subtle)] focus:border-accent focus:outline-none px-0 py-3.5 text-base text-ink-primary placeholder:text-ink-secondary/75 transition-colors rounded-none';
 
+  const mobileFieldClasses =
+    'w-full text-base py-3.5 px-4 rounded-xl bg-canvas border border-[var(--border-subtle)] text-ink-primary placeholder:text-ink-secondary/75 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 transition-colors';
+
   return (
     <section
       id="contact"
-      className="bg-tonal relative pt-14 sm:pt-20 pb-24 sm:pb-32"
+      className="bg-tonal relative py-14 px-5 pb-20 lg:py-0 lg:px-0 lg:pt-20 lg:pb-32"
     >
-      <div className="container mx-auto px-4 sm:px-8">
-        {/* Seamless Open Split Atelier */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-start">
-          {/* Left Column: Open Architectural Contact Directory */}
-          <div className="lg:col-span-5">
+      {/* ================================================================
+          MOBILE & TABLET CONTACT (< 1024px) — Quick-Action Strip + Spacious Form
+          ================================================================ */}
+      <div className="lg:hidden">
+        <SectionTitle
+          indexLabel="05 — Commission"
+          title="Let's Build Something"
+          italicAccent="Enduring"
+          description="Reach our Karachi office directly or send your project requirements below."
+        />
+
+        {/* Quick-Action Contact Strip */}
+        <div className="mt-7 grid grid-cols-2 gap-3">
+          <a
+            href="tel:+923214853051"
+            className="min-h-[76px] rounded-2xl bg-canvas/85 border border-[var(--border-subtle)] p-4 flex flex-col justify-between hover:border-accent transition-colors"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent">
+                Call Us
+              </span>
+              <Phone size={15} className="text-accent" />
+            </div>
+            <span className="font-sans text-sm font-bold text-ink-primary mt-2">
+              +92 321 4853051
+            </span>
+          </a>
+
+          <a
+            href="mailto:binqasim.enterprises.pk@gmail.com"
+            className="min-h-[76px] rounded-2xl bg-canvas/85 border border-[var(--border-subtle)] p-4 flex flex-col justify-between hover:border-accent transition-colors min-w-0"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent">
+                Email Us
+              </span>
+              <Mail size={15} className="text-accent" />
+            </div>
+            <span className="font-sans text-xs font-bold text-ink-primary truncate mt-2">
+              binqasim.enterprises.pk
+            </span>
+          </a>
+        </div>
+
+        {/* Compact HQ Address Row */}
+        <div className="mt-3 rounded-2xl bg-canvas/60 border border-[var(--border-subtle)] p-4 flex items-start gap-3">
+          <MapPin size={16} className="text-accent shrink-0 mt-0.5" />
+          <p className="text-[13px] text-ink-secondary leading-relaxed">
+            House # 998, 1st floor, Allah Wala Town, near Sufaid Masjid, Korangi Crossing, Karachi
+          </p>
+        </div>
+
+        {/* Spacious Mobile Netlify Inquiry Form */}
+        <form
+          name="contact"
+          method="POST"
+          data-netlify="true"
+          onSubmit={handleSubmit}
+          className="mt-8 space-y-4"
+        >
+          <input type="hidden" name="form-name" value="contact" />
+
+          <div>
+            <label
+              htmlFor="mobile-contact-name"
+              className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary mb-1.5"
+            >
+              Full Name *
+            </label>
+            <input
+              type="text"
+              id="mobile-contact-name"
+              name="name"
+              value={formData.name}
+              onChange={handleChange}
+              required
+              className={mobileFieldClasses}
+              placeholder="Your full name"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="mobile-contact-email"
+              className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary mb-1.5"
+            >
+              Email Address *
+            </label>
+            <input
+              type="email"
+              id="mobile-contact-email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+              className={mobileFieldClasses}
+              placeholder="name@company.com"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="mobile-contact-phone"
+              className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary mb-1.5"
+            >
+              Phone Number
+            </label>
+            <input
+              type="tel"
+              id="mobile-contact-phone"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              className={mobileFieldClasses}
+              placeholder="+92 3XX XXXXXXX"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="mobile-contact-service"
+              className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary mb-1.5"
+            >
+              Discipline
+            </label>
+            <select
+              id="mobile-contact-service"
+              name="service"
+              value={formData.service}
+              onChange={handleChange}
+              className={mobileFieldClasses}
+            >
+              <option value="">Select a service</option>
+              <option value="residential">Residential Construction</option>
+              <option value="commercial">Commercial Construction</option>
+              <option value="industrial">Industrial Projects</option>
+              <option value="renovation">Renovation Services</option>
+              <option value="project-management">Project Management</option>
+              <option value="consulting">Construction Consulting</option>
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="mobile-contact-message"
+              className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-secondary mb-1.5"
+            >
+              Project Brief &amp; Scope *
+            </label>
+            <textarea
+              id="mobile-contact-message"
+              name="message"
+              value={formData.message}
+              onChange={handleChange}
+              required
+              rows={4}
+              className={mobileFieldClasses}
+              placeholder="Plot size, location, turnkey or grey-structure requirements..."
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full min-h-[52px] inline-flex items-center justify-center gap-2.5 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-sans text-sm font-semibold px-6 py-4 rounded-full transition-colors disabled:opacity-60"
+          >
+            <span>{isSubmitting ? 'Dispatching...' : 'Send Project Brief'}</span>
+            <ArrowRight size={17} />
+          </button>
+
+          {submissionStatus && (
+            <div
+              role="status"
+              className={`p-4 rounded-2xl border text-sm flex items-start gap-3 ${
+                submissionStatus.type === 'error'
+                  ? 'bg-red-500/10 border-red-500/40 text-red-700 dark:text-red-300'
+                  : 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 dark:text-emerald-300'
+              }`}
+            >
+              {submissionStatus.type === 'error' ? (
+                <AlertCircle size={18} className="shrink-0 mt-0.5 text-red-500" />
+              ) : (
+                <CheckCircle2 size={18} className="shrink-0 mt-0.5 text-emerald-500" />
+              )}
+              <span>{submissionStatus.message}</span>
+            </div>
+          )}
+        </form>
+
+        {/* Rounded Map Container */}
+        <div className="mt-8 rounded-2xl overflow-hidden border border-[var(--border-subtle)]">
+          <iframe
+            title="Bin Qasim Enterprises Location Map (Mobile)"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3620.695952668564!2d67.1491718741498!3d24.84000304543788!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3eb33a79d1c3852d%3A0x62661a3a58e8e34a!2sAllah%20Wala%20Town%2C%20Korangi%2C%20Karachi%2C%20Karachi%20City%2C%20Sindh%2C%20Pakistan!5e0!3m2!1sen!2s!4v1724410123456!5m2!1sen!2s"
+            className="w-full h-[240px] border-0 transition-[filter] duration-500"
+            style={{
+              filter:
+                theme === 'dark'
+                  ? 'grayscale(100%) invert(92%) contrast(88%)'
+                  : 'grayscale(85%) sepia(15%) contrast(95%)',
+            }}
+            allowFullScreen={false}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
+      </div>
+
+      {/* ================================================================
+          DESKTOP CONTACT (>= 1024px) — Strictly Preserved Original Design
+          ================================================================ */}
+      <div className="hidden lg:block container mx-auto px-8">
+        <div className="grid grid-cols-12 gap-16 items-start">
+          <div className="col-span-5">
             <SectionTitle
               indexLabel="05 — Commission"
               title="Let's Build Something"
@@ -96,7 +308,7 @@ const Contact = () => {
                 </span>
                 <a
                   href="tel:+923214853051"
-                  className="font-serif text-2xl sm:text-3xl text-ink-primary hover:text-accent transition-colors"
+                  className="font-serif text-3xl text-ink-primary hover:text-accent transition-colors"
                 >
                   +92 321 4853051
                 </a>
@@ -108,7 +320,7 @@ const Contact = () => {
                 </span>
                 <a
                   href="mailto:binqasim.enterprises.pk@gmail.com"
-                  className="font-serif text-xl sm:text-2xl text-ink-primary hover:text-accent transition-colors break-all"
+                  className="font-serif text-2xl text-ink-primary hover:text-accent transition-colors break-all"
                 >
                   binqasim.enterprises.pk@gmail.com
                 </a>
@@ -138,8 +350,7 @@ const Contact = () => {
             </div>
           </div>
 
-          {/* Right Column: Minimalist Underline-Style Editorial Form */}
-          <div className="lg:col-span-7 lg:pt-4">
+          <div className="col-span-7 pt-4">
             <form
               name="contact"
               method="POST"
@@ -149,7 +360,7 @@ const Contact = () => {
             >
               <input type="hidden" name="form-name" value="contact" />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="grid grid-cols-2 gap-8">
                 <div>
                   <label
                     htmlFor="contact-name"
@@ -189,7 +400,7 @@ const Contact = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="grid grid-cols-2 gap-8">
                 <div>
                   <label
                     htmlFor="contact-phone"
@@ -270,7 +481,7 @@ const Contact = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium px-8 py-4 rounded-full transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="group inline-flex items-center justify-center gap-3 bg-accent hover:bg-accent-hover text-[#F6F3EE] font-medium px-8 py-4 rounded-full transition-colors duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <span>{isSubmitting ? 'Dispatching...' : 'Send Project Brief'}</span>
                   <ArrowRight
@@ -301,12 +512,11 @@ const Contact = () => {
           </div>
         </div>
 
-        {/* Full-Bleed Curved-Corner Interactive Map */}
-        <div className="mt-14 sm:mt-20 rounded-2xl sm:rounded-[2rem] overflow-hidden border border-[var(--border-subtle)]">
+        <div className="mt-20 rounded-[2rem] overflow-hidden border border-[var(--border-subtle)]">
           <iframe
             title="Bin Qasim Enterprises Location Map"
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3620.695952668564!2d67.1491718741498!3d24.84000304543788!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3eb33a79d1c3852d%3A0x62661a3a58e8e34a!2sAllah%20Wala%20Town%2C%20Korangi%2C%20Karachi%2C%20Karachi%20City%2C%20Sindh%2C%20Pakistan!5e0!3m2!1sen!2s!4v1724410123456!5m2!1sen!2s"
-            className="w-full h-64 sm:h-[420px] border-0 transition-[filter] duration-500"
+            className="w-full h-[420px] border-0 transition-[filter] duration-500"
             style={{
               filter:
                 theme === 'dark'
