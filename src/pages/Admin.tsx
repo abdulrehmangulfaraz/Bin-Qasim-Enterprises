@@ -1,484 +1,502 @@
-import { useState, useRef, ChangeEvent, FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Octokit } from '@octokit/rest';
-import { LogOut, UploadCloud, Plus, ArrowLeft, CheckCircle2, AlertCircle, Info } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/auth-context';
-import BrandLogo from '../components/BrandLogo';
-import ThemeToggle from '../components/ThemeToggle';
-import type { Project } from '../types/project';
+import {
+  PROJECT_CATEGORIES,
+  Project,
+  ProjectCategory,
+} from '../types/project';
+import { AdminToastItem, SyncStatus } from '../types/admin';
+import {
+  OrderedImageItem,
+  ProjectFormValues,
+  commitProjectChanges,
+  fetchProjectsFromRepo,
+  isGitHubCmsConfigured,
+  parseProjectsJson,
+} from '../services/githubCms';
+import { revokeProcessedImageUrl } from '../utils/imageProcessor';
+import { AdminTopBar } from '../components/admin/AdminTopBar';
+import { AdminKpiStrip } from '../components/admin/AdminKpiStrip';
+import { AdminToolbar } from '../components/admin/AdminToolbar';
+import { AdminProjectList } from '../components/admin/AdminProjectList';
+import { AdminProjectFormModal } from '../components/admin/AdminProjectFormModal';
+import { DeleteConfirmModal } from '../components/admin/DeleteConfirmModal';
+import { AdminToast } from '../components/admin/AdminToast';
 
-interface StatusFeedback {
-  type: 'info' | 'success' | 'error';
-  message: string;
+interface FormModalState {
+  isOpen: boolean;
+  mode: 'create' | 'edit';
+  project: Project | null;
 }
 
-function decodeBase64Utf8(base64Content: string): string {
-  const normalized = base64Content.replace(/\s/g, '');
-  const binaryString = window.atob(normalized);
-  const bytes = Uint8Array.from(binaryString, (char) => char.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
+function formatCurrentTime(): string {
+  return new Date().toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
-const Admin = () => {
+export const Admin: React.FC = () => {
   const { logout } = useAuth();
   const navigate = useNavigate();
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [statusFeedback, setStatusFeedback] = useState<StatusFeedback | null>(null);
+  const isConfigured = isGitHubCmsConfigured();
 
-  const [formData, setFormData] = useState({
-    title: '',
-    category: 'Residential',
-    location: '',
-    value: '',
-    duration: '',
-    description: '',
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>(
+    isConfigured ? 'loading' : 'unconfigured'
+  );
+  const [branch, setBranch] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<ProjectCategory | 'All'>('All');
+
+  const [formModal, setFormModal] = useState<FormModalState>({
+    isOpen: false,
+    mode: 'create',
+    project: null,
   });
-  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
+  const [toasts, setToasts] = useState<AdminToastItem[]>([]);
+  const [localPreviewMap, setLocalPreviewMap] = useState<Record<string, string>>({});
 
-  const handleInputChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const localPreviewMapRef = useRef<Record<string, string>>({});
+  const toastTimersRef = useRef<Set<number>>(new Set());
+  const hasShownUnconfiguredNoticeRef = useRef(false);
 
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      setImageFiles(Array.from(e.target.files));
-    }
-  };
+  useEffect(() => {
+    localPreviewMapRef.current = localPreviewMap;
+  }, [localPreviewMap]);
+
+  useEffect(() => {
+    const timers = toastTimersRef.current;
+    return () => {
+      for (const timerId of timers) {
+        window.clearTimeout(timerId);
+      }
+      timers.clear();
+
+      for (const previewUrl of Object.values(localPreviewMapRef.current)) {
+        revokeProcessedImageUrl(previewUrl);
+      }
+    };
+  }, []);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const pushToast = useCallback(
+    (toast: Omit<AdminToastItem, 'id'>) => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      setToasts((prev) => [...prev.slice(-3), { ...toast, id }]);
+
+      const timerId = window.setTimeout(() => {
+        setToasts((prev) => prev.filter((item) => item.id !== id));
+        toastTimersRef.current.delete(timerId);
+      }, 5500);
+
+      toastTimersRef.current.add(timerId);
+    },
+    []
+  );
+
+  const cleanupDeletedPreviewUrls = useCallback((deletedRepoPaths: string[]) => {
+    if (deletedRepoPaths.length === 0) return;
+
+    setLocalPreviewMap((prev) => {
+      let changed = false;
+      const next = { ...prev };
+
+      for (const repoPath of deletedRepoPaths) {
+        const publicPath = repoPath.startsWith('public/')
+          ? repoPath.slice('public'.length)
+          : repoPath;
+
+        if (next[publicPath]) {
+          revokeProcessedImageUrl(next[publicPath]);
+          delete next[publicPath];
+          changed = true;
+        }
+      }
+
+      return changed ? next : prev;
+    });
+  }, []);
+
+  const loadProjects = useCallback(
+    async (options?: { notifyOnSuccess?: boolean }) => {
+      if (!isConfigured) {
+        setSyncStatus('unconfigured');
+        try {
+          const response = await fetch('/projects.json', { cache: 'no-store' });
+          if (response.ok) {
+            const rawText = await response.text();
+            setProjects(parseProjectsJson(rawText));
+          }
+        } catch {
+          // Non-fatal fallback
+        }
+
+        if (!hasShownUnconfiguredNoticeRef.current) {
+          hasShownUnconfiguredNoticeRef.current = true;
+          pushToast({
+            tone: 'info',
+            title: 'GitHub Write Credentials Missing',
+            detail:
+              'Showing read-only local data. Configure VITE_GITHUB_TOKEN, VITE_GITHUB_OWNER, and VITE_GITHUB_REPO to publish.',
+          });
+        }
+        return;
+      }
+
+      setSyncStatus('loading');
+      setSyncError(null);
+
+      try {
+        const result = await fetchProjectsFromRepo();
+        setProjects(result.projects);
+        setBranch(result.branch);
+        setLastSyncedAt(formatCurrentTime());
+        setSyncStatus('synced');
+
+        if (options?.notifyOnSuccess) {
+          pushToast({
+            tone: 'success',
+            title: 'Repository Refreshed',
+            detail: `Loaded ${result.projects.length} projects from ${result.owner}/${result.repo} (${result.branch}).`,
+          });
+        }
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : 'Unable to fetch projects from GitHub.';
+        setSyncStatus('error');
+        setSyncError(message);
+        pushToast({
+          tone: 'error',
+          title: 'Repository Sync Failed',
+          detail: message,
+        });
+      }
+    },
+    [isConfigured, pushToast]
+  );
+
+  useEffect(() => {
+    void loadProjects();
+  }, [loadProjects]);
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (imageFiles.length === 0) {
-      setStatusFeedback({
-        type: 'error',
-        message: 'Please select at least one image for the project.',
-      });
-      return;
+  const categoryCounts = useMemo<Record<ProjectCategory | 'All', number>>(() => {
+    const counts: Record<ProjectCategory | 'All', number> = {
+      All: projects.length,
+      Residential: 0,
+      Commercial: 0,
+      Industrial: 0,
+      Renovation: 0,
+    };
+
+    for (const project of projects) {
+      if (PROJECT_CATEGORIES.includes(project.category)) {
+        counts[project.category] += 1;
+      }
     }
 
-    setIsSubmitting(true);
-    setStatusFeedback({ type: 'info', message: 'Starting repository sync...' });
+    return counts;
+  }, [projects]);
 
-    const octokit = new Octokit({ auth: import.meta.env.VITE_GITHUB_TOKEN });
-    const owner = import.meta.env.VITE_GITHUB_OWNER;
-    const repo = import.meta.env.VITE_GITHUB_REPO;
-    const branch = 'main';
+  const filteredProjects = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return projects.filter((project) => {
+      if (selectedCategory !== 'All' && project.category !== selectedCategory) {
+        return false;
+      }
+      if (!query) return true;
+
+      return (
+        project.title.toLowerCase().includes(query) ||
+        project.location.toLowerCase().includes(query) ||
+        project.value.toLowerCase().includes(query) ||
+        project.duration.toLowerCase().includes(query) ||
+        project.category.toLowerCase().includes(query) ||
+        project.description.toLowerCase().includes(query) ||
+        `#${project.id}`.includes(query)
+      );
+    });
+  }, [projects, selectedCategory, searchQuery]);
+
+  const isFiltered = selectedCategory !== 'All' || searchQuery.trim().length > 0;
+  const isSyncing = syncStatus === 'syncing';
+  const isLoading = syncStatus === 'loading';
+
+  const suggestedProjectId = useMemo(() => {
+    if (projects.length === 0) return 1;
+    return Math.max(...projects.map((p) => p.id)) + 1;
+  }, [projects]);
+
+  const handleOpenCreateModal = () => {
+    setFormModal({
+      isOpen: true,
+      mode: 'create',
+      project: null,
+    });
+  };
+
+  const handleOpenEditModal = (project: Project) => {
+    setFormModal({
+      isOpen: true,
+      mode: 'edit',
+      project,
+    });
+  };
+
+  const handleCloseFormModal = () => {
+    if (isSyncing) return;
+    setFormModal((prev) => ({ ...prev, isOpen: false }));
+  };
+
+  const handleFormSubmit = async (
+    values: ProjectFormValues,
+    images: OrderedImageItem[]
+  ) => {
+    setSyncStatus('syncing');
+    setSyncError(null);
 
     try {
-      setStatusFeedback({ type: 'info', message: 'Fetching latest commit from GitHub...' });
-      const {
-        data: {
-          object: { sha: latestCommitSha },
-        },
-      } = await octokit.rest.git.getRef({ owner, repo, ref: `heads/${branch}` });
+      const result =
+        formModal.mode === 'edit' && formModal.project
+          ? await commitProjectChanges({
+              type: 'update',
+              projectId: formModal.project.id,
+              form: values,
+              images,
+            })
+          : await commitProjectChanges({
+              type: 'create',
+              form: values,
+              images,
+            });
 
-      const {
-        data: { sha: baseTreeSha },
-      } = await octokit.rest.git.getCommit({ owner, repo, commit_sha: latestCommitSha });
+      setProjects(result.projects);
+      setBranch(result.branch);
+      setLastSyncedAt(formatCurrentTime());
+      setSyncStatus('synced');
 
-      setStatusFeedback({ type: 'info', message: 'Reading current public/projects.json...' });
-      const { data: currentProjectsFile } = await octokit.rest.repos.getContent({
-        owner,
-        repo,
-        path: 'public/projects.json',
-        ref: branch,
-      });
-
-      if (
-        Array.isArray(currentProjectsFile) ||
-        !('content' in currentProjectsFile) ||
-        typeof currentProjectsFile.content !== 'string'
-      ) {
-        throw new Error('Unable to read public/projects.json content from GitHub.');
+      if (Object.keys(result.createdImagePaths).length > 0) {
+        setLocalPreviewMap((prev) => ({
+          ...prev,
+          ...result.createdImagePaths,
+        }));
       }
+      cleanupDeletedPreviewUrls(result.deletedFiles);
 
-      const projectsContent = decodeBase64Utf8(currentProjectsFile.content);
-      const projects = JSON.parse(projectsContent) as Project[];
-      const newProjectId =
-        projects.length > 0 ? Math.max(...projects.map((p) => p.id)) + 1 : 1;
+      setFormModal((prev) => ({ ...prev, isOpen: false }));
 
-      setStatusFeedback({
-        type: 'info',
-        message: `Uploading ${imageFiles.length} asset${imageFiles.length > 1 ? 's' : ''}...`,
+      const shortSha = result.commitSha.slice(0, 7);
+      const cleanupDetail =
+        result.deletedFiles.length > 0
+          ? ` Cleaned ${result.deletedFiles.length} unused asset(s).`
+          : '';
+
+      pushToast({
+        tone: 'success',
+        title:
+          formModal.mode === 'edit' ? 'Project Updated' : 'Project Published',
+        detail: `Commit ${shortSha} on ${result.branch}.${cleanupDetail}`,
       });
-
-      const imageUploadPromises = imageFiles.map(async (file) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        const base64Image = await new Promise<string>((resolve, reject) => {
-          reader.onload = () => {
-            const result = reader.result;
-            if (typeof result !== 'string') {
-              reject(new Error(`Failed to encode ${file.name}`));
-              return;
-            }
-            resolve(result.split(',')[1] ?? '');
-          };
-          reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
-        });
-
-        const imageBlob = await octokit.rest.git.createBlob({
-          owner,
-          repo,
-          content: base64Image,
-          encoding: 'base64',
-        });
-
-        return {
-          sha: imageBlob.data.sha,
-          path: `public/uploads/projects/${newProjectId}-${file.name}`,
-        };
-      });
-
-      const uploadedImages = await Promise.all(imageUploadPromises);
-      const newImagePaths = uploadedImages.map((img) => `/${img.path.replace('public/', '')}`);
-
-      setStatusFeedback({ type: 'info', message: 'Updating project catalog...' });
-      const newProject: Project = {
-        id: newProjectId,
-        ...formData,
-        images: newImagePaths,
-      };
-
-      const updatedProjects = [newProject, ...projects];
-      const updatedProjectsContent = JSON.stringify(updatedProjects, null, 2);
-      const jsonBlob = await octokit.rest.git.createBlob({
-        owner,
-        repo,
-        content: updatedProjectsContent,
-        encoding: 'utf-8',
-      });
-
-      setStatusFeedback({ type: 'info', message: 'Preparing Git commit tree...' });
-      const newTreeEntries = uploadedImages.map((img) => ({
-        path: img.path,
-        mode: '100644' as const,
-        type: 'blob' as const,
-        sha: img.sha,
-      }));
-      newTreeEntries.push({
-        path: 'public/projects.json',
-        mode: '100644',
-        type: 'blob',
-        sha: jsonBlob.data.sha,
-      });
-
-      const newTree = await octokit.rest.git.createTree({
-        owner,
-        repo,
-        base_tree: baseTreeSha,
-        tree: newTreeEntries,
-      });
-
-      setStatusFeedback({ type: 'info', message: 'Committing and updating main branch...' });
-      const newCommit = await octokit.rest.git.createCommit({
-        owner,
-        repo,
-        message: `feat: add new project '${formData.title}'`,
-        tree: newTree.data.sha,
-        parents: [latestCommitSha],
-      });
-
-      await octokit.rest.git.updateRef({
-        owner,
-        repo,
-        ref: `heads/${branch}`,
-        sha: newCommit.data.sha,
-      });
-
-      setStatusFeedback({
-        type: 'success',
-        message: 'Project committed successfully. Your production site is redeploying.',
-      });
-      setFormData({
-        title: '',
-        category: 'Residential',
-        location: '',
-        value: '',
-        duration: '',
-        description: '',
-      });
-      setImageFiles([]);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
     } catch (error) {
-      console.error('Error submitting project:', error);
-      setStatusFeedback({
-        type: 'error',
-        message: `Error publishing project: ${(error as Error).message}`,
+      const message =
+        error instanceof Error ? error.message : 'Failed to commit project changes.';
+      setSyncStatus('error');
+      setSyncError(message);
+      pushToast({
+        tone: 'error',
+        title: 'Commit Failed',
+        detail: message,
       });
-    } finally {
-      setIsSubmitting(false);
+      throw error;
     }
   };
 
-  const underlineFieldClasses =
-    'w-full bg-transparent border-0 border-b border-[var(--border-subtle)] focus:border-accent focus:outline-none px-0 py-3 text-[16px] text-ink-primary placeholder:text-ink-secondary/60 transition-colors rounded-none';
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+
+    const target = deleteTarget;
+    setSyncStatus('syncing');
+    setSyncError(null);
+
+    try {
+      const result = await commitProjectChanges({
+        type: 'delete',
+        projectId: target.id,
+      });
+
+      setProjects(result.projects);
+      setBranch(result.branch);
+      setLastSyncedAt(formatCurrentTime());
+      setSyncStatus('synced');
+      cleanupDeletedPreviewUrls(result.deletedFiles);
+      setDeleteTarget(null);
+
+      const shortSha = result.commitSha.slice(0, 7);
+      const cleanupDetail =
+        result.deletedFiles.length > 0
+          ? ` Removed ${result.deletedFiles.length} orphaned image(s).`
+          : '';
+
+      pushToast({
+        tone: 'success',
+        title: `Deleted "${target.title}"`,
+        detail: `Commit ${shortSha} on ${result.branch}.${cleanupDetail}`,
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Failed to delete project.';
+      setSyncStatus('error');
+      setSyncError(message);
+      pushToast({
+        tone: 'error',
+        title: 'Delete Failed',
+        detail: message,
+      });
+    }
+  };
+
+  const handleMoveProject = async (projectId: number, direction: 'up' | 'down') => {
+    if (isFiltered || isSyncing || !isConfigured) return;
+
+    const currentIndex = projects.findIndex((p) => p.id === projectId);
+    if (currentIndex === -1) return;
+
+    const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+    if (targetIndex < 0 || targetIndex >= projects.length) return;
+
+    const reordered = [...projects];
+    const moved = reordered[currentIndex];
+    reordered[currentIndex] = reordered[targetIndex];
+    reordered[targetIndex] = moved;
+
+    setSyncStatus('syncing');
+    setSyncError(null);
+
+    try {
+      const result = await commitProjectChanges({
+        type: 'reorder',
+        orderedIds: reordered.map((p) => p.id),
+      });
+
+      setProjects(result.projects);
+      setBranch(result.branch);
+      setLastSyncedAt(formatCurrentTime());
+      setSyncStatus('synced');
+
+      pushToast({
+        tone: 'success',
+        title: 'Portfolio Order Updated',
+        detail: `Commit ${result.commitSha.slice(0, 7)} synced to ${result.branch}.`,
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Failed to update portfolio order.';
+      setSyncStatus('error');
+      setSyncError(message);
+      pushToast({
+        tone: 'error',
+        title: 'Reorder Failed',
+        detail: message,
+      });
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-canvas bg-drafting-grid text-ink-secondary transition-colors duration-500">
-      <header className="sticky top-0 z-30 bg-canvas/85 backdrop-blur-md border-b border-[var(--border-subtle)]">
-        <div className="container mx-auto px-4 lg:px-8 py-3 lg:py-4 flex flex-wrap items-center justify-between gap-3 lg:gap-4">
-          <div className="flex items-center gap-5">
-            <BrandLogo />
-            <span className="hidden sm:inline-block h-6 w-px bg-[var(--border-subtle)]" />
-            <span className="hidden sm:inline-block font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
-              Portfolio Publisher
-            </span>
-          </div>
+    <div className="min-h-screen bg-canvas bg-drafting-grid text-ink-primary transition-colors duration-300">
+      <AdminTopBar onLogout={handleLogout} />
 
-          <div className="flex items-center gap-2.5 lg:gap-3">
-            <ThemeToggle />
-
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2 min-h-[44px] lg:min-h-0 px-3.5 lg:px-4 py-2 rounded-full border border-[var(--border-subtle)] hover:border-accent font-sans text-[13px] font-medium tracking-[0.01em] text-ink-primary transition-all duration-200 active:scale-[0.98]"
-            >
-              <ArrowLeft size={14} strokeWidth={1.5} className="text-accent" />
-              <span className="hidden sm:inline">Public Site</span>
-              <span className="sm:hidden">Site</span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-2 min-h-[44px] lg:min-h-0 px-3.5 lg:px-4 py-2 rounded-full border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 font-sans text-[13px] font-medium tracking-[0.01em] text-red-700 dark:text-red-300 transition-all duration-200 active:scale-[0.98]"
-            >
-              <LogOut size={14} strokeWidth={1.5} />
-              <span>Logout</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="container mx-auto px-5 lg:px-8 py-10 lg:py-16 max-w-4xl">
-        <div className="pb-6 lg:pb-8 mb-8 lg:mb-10 border-b border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <div className="mb-8 flex flex-col gap-2 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-accent mb-2">
-              Repository // Main Branch
+            <span className="block font-mono text-[10px] uppercase tracking-[0.26em] text-accent">
+              ADMINISTRATION // BIN QASIM ENTERPRISES
             </span>
-            <h1 className="font-display text-[1.45rem] sm:text-[1.75rem] lg:text-[2.5rem] font-semibold tracking-[-0.025em] lg:tracking-[-0.03em] leading-[1.18] lg:leading-[1.12] text-ink-primary">
-              Publish <span className="text-accent font-semibold">Case Study</span>
+            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
+              Portfolio &amp; Asset Ledger
             </h1>
           </div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-secondary">
-            GitHub Octokit Sync
-          </span>
+
+          <p className="max-w-md font-sans text-xs leading-relaxed text-ink-secondary sm:text-right sm:text-sm">
+            Create, edit, reorder, or remove showcase projects. Images are compressed in-browser and committed atomically to GitHub.
+          </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-8">
-          <div>
-            <label
-              htmlFor="title"
-              className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
-            >
-              Project Title *
-            </label>
-            <input
-              type="text"
-              id="title"
-              name="title"
-              value={formData.title}
-              onChange={handleInputChange}
-              className={underlineFieldClasses}
-              placeholder="e.g., Clifton Corporate Atrium"
-              required
-            />
-          </div>
+        <AdminKpiStrip
+          projects={projects}
+          syncStatus={syncStatus}
+          branch={branch}
+          lastSyncedAt={lastSyncedAt}
+          syncError={syncError}
+        />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div>
-              <label
-                htmlFor="category"
-                className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
-              >
-                Category *
-              </label>
-              <select
-                id="category"
-                name="category"
-                value={formData.category}
-                onChange={handleInputChange}
-                className={`${underlineFieldClasses} cursor-pointer`}
-                required
-              >
-                <option value="Residential" className="bg-canvas text-ink-primary">
-                  Residential
-                </option>
-                <option value="Commercial" className="bg-canvas text-ink-primary">
-                  Commercial
-                </option>
-                <option value="Industrial" className="bg-canvas text-ink-primary">
-                  Industrial
-                </option>
-                <option value="Renovation" className="bg-canvas text-ink-primary">
-                  Renovation
-                </option>
-              </select>
-            </div>
+        <AdminToolbar
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          selectedCategory={selectedCategory}
+          onCategoryChange={setSelectedCategory}
+          categoryCounts={categoryCounts}
+          isLoading={isLoading}
+          isSyncing={isSyncing}
+          isConfigured={isConfigured}
+          onRefresh={() => void loadProjects({ notifyOnSuccess: true })}
+          onCreateNew={handleOpenCreateModal}
+        />
 
-            <div>
-              <label
-                htmlFor="location"
-                className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
-              >
-                Location *
-              </label>
-              <input
-                type="text"
-                id="location"
-                name="location"
-                value={formData.location}
-                onChange={handleInputChange}
-                className={underlineFieldClasses}
-                placeholder="e.g., DHA Phase 8, Karachi"
-                required
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div>
-              <label
-                htmlFor="value"
-                className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
-              >
-                Project Value *
-              </label>
-              <input
-                type="text"
-                id="value"
-                name="value"
-                value={formData.value}
-                onChange={handleInputChange}
-                className={underlineFieldClasses}
-                placeholder="e.g., $3.2M"
-                required
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="duration"
-                className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
-              >
-                Project Duration *
-              </label>
-              <input
-                type="text"
-                id="duration"
-                name="duration"
-                value={formData.duration}
-                onChange={handleInputChange}
-                className={underlineFieldClasses}
-                placeholder="e.g., 16 Months"
-                required
-              />
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="image"
-              className="block font-sans text-[12px] font-medium text-ink-secondary mb-3"
-            >
-              Project Photography * (JPG / PNG / WebP)
-            </label>
-            <div className="p-6 rounded-2xl bg-tonal/60 border border-dashed border-[var(--border-subtle)] hover:border-accent/60 transition-colors">
-              <div className="flex items-center gap-3 mb-3 font-sans text-[14px] text-ink-secondary">
-                <UploadCloud size={18} strokeWidth={1.5} className="text-accent shrink-0" />
-                <span>Select architectural photographs to upload directly to GitHub.</span>
-              </div>
-              <input
-                ref={fileInputRef}
-                type="file"
-                id="image"
-                name="image"
-                onChange={handleFileChange}
-                accept="image/*"
-                className="w-full font-sans text-[14px] text-ink-secondary file:mr-4 file:py-2 file:px-4 file:rounded-full file:border file:border-accent/50 file:text-[12px] file:font-medium file:bg-canvas file:text-accent hover:file:bg-accent hover:file:text-[#F6F3EE] cursor-pointer"
-                required
-                multiple
-              />
-            </div>
-          </div>
-
-          {imageFiles.length > 0 && (
-            <div className="py-4 border-y border-[var(--border-subtle)]">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent mb-2">
-                Queued Assets ({imageFiles.length})
-              </p>
-              <ul className="space-y-1 text-xs font-mono text-ink-secondary">
-                {imageFiles.map((file, idx) => (
-                  <li key={`${file.name}-${file.lastModified}-${idx}`}>
-                    • {file.name} ({Math.round(file.size / 1024)} KB)
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <div>
-            <label
-              htmlFor="description"
-              className="block font-sans text-[12px] font-medium text-ink-secondary mb-1"
-            >
-              Technical Description *
-            </label>
-            <textarea
-              id="description"
-              name="description"
-              value={formData.description}
-              onChange={handleInputChange}
-              rows={4}
-              className={underlineFieldClasses}
-              placeholder="Describe structural scope, architectural highlights, and deliverables..."
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full min-h-[50px] bg-accent hover:bg-accent-hover text-[#F6F3EE] font-sans text-[13px] font-medium tracking-[0.01em] py-4 px-6 rounded-full transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            <Plus size={17} strokeWidth={1.5} />
-            <span>{isSubmitting ? 'Publishing to Repository...' : 'Publish Case Study'}</span>
-          </button>
-
-          {statusFeedback && (
-            <div
-              role="status"
-              className={`p-4 rounded-2xl border font-sans text-[14px] flex items-start gap-3 ${
-                statusFeedback.type === 'error'
-                  ? 'bg-red-500/10 border-red-500/40 text-red-700 dark:text-red-300'
-                  : statusFeedback.type === 'success'
-                    ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-800 dark:text-emerald-300'
-                    : 'bg-tonal border-[var(--border-subtle)] text-ink-primary'
-              }`}
-            >
-              {statusFeedback.type === 'error' ? (
-                <AlertCircle size={17} strokeWidth={1.5} className="text-red-500 shrink-0 mt-0.5" />
-              ) : statusFeedback.type === 'success' ? (
-                <CheckCircle2 size={17} strokeWidth={1.5} className="text-emerald-500 shrink-0 mt-0.5" />
-              ) : (
-                <Info size={17} strokeWidth={1.5} className="text-accent shrink-0 mt-0.5" />
-              )}
-              <span>{statusFeedback.message}</span>
-            </div>
-          )}
-        </form>
+        <AdminProjectList
+          projects={filteredProjects}
+          totalProjectCount={projects.length}
+          localPreviewMap={localPreviewMap}
+          isLoading={isLoading}
+          isSyncing={isSyncing}
+          isConfigured={isConfigured}
+          isFiltered={isFiltered}
+          onMoveProject={(id, dir) => void handleMoveProject(id, dir)}
+          onEditProject={handleOpenEditModal}
+          onDeleteProject={(project) => setDeleteTarget(project)}
+          onClearFilters={() => {
+            setSearchQuery('');
+            setSelectedCategory('All');
+          }}
+          onCreateNew={handleOpenCreateModal}
+        />
       </main>
+
+      <AdminProjectFormModal
+        isOpen={formModal.isOpen}
+        mode={formModal.mode}
+        initialProject={formModal.project}
+        suggestedProjectId={suggestedProjectId}
+        localPreviewMap={localPreviewMap}
+        isSubmitting={isSyncing}
+        onClose={handleCloseFormModal}
+        onSubmit={handleFormSubmit}
+      />
+
+      <DeleteConfirmModal
+        project={deleteTarget}
+        isDeleting={isSyncing}
+        onCancel={() => {
+          if (!isSyncing) setDeleteTarget(null);
+        }}
+        onConfirm={handleConfirmDelete}
+      />
+
+      <AdminToast toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };
